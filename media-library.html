@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة الوسائط - مدرسة التسبيح ببني صامت</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coptic: {
+                            gold: '#D4AF37',
+                            darkGold: '#AA7C11',
+                            navy: '#0F172A',
+                            sky: '#0284C7',
+                            lightSky: '#E0F2FE',
+                            deepSky: '#0F172A',
+                            burgundy: '#800020',
+                            cream: '#FBF9F5'
+                        }
+                    },
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FBF9F5;
+            text-align: center;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        img, video, iframe {
+            -webkit-user-drag: none;
+            user-drag: none;
+        }
+        .coptic-pattern {
+            background-color: #0F172A;
+            background-image: radial-gradient(rgba(212, 175, 55, 0.16) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        .card-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .card-shine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.14), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+        }
+        .card-shine:hover::before {
+            left: 140%;
+        }
+
+        /* مشغل الفيديو المخصص المأخوذ من خصائص index_2 */
+        .modal-player-stage {
+            position: relative;
+            width: 100%;
+            background: #090d16;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #0F172A;
+        }
+        .modal-video-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #090d16;
+            overflow: hidden;
+        }
+        .modal-video-box iframe,
+        .modal-video-box video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .modal-click-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.12);
+            user-select: none;
+        }
+        .modal-click-shield.playing {
+            background: transparent;
+        }
+        .modal-center-play {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.94);
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .modal-click-shield.playing .modal-center-play {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        .modal-custom-controls {
+            background: #0F172A;
+            color: #ffffff;
+            padding: 0.75rem 1rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
+        }
+        .modal-timeline-row {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            direction: ltr;
+        }
+        .modal-time-txt {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            min-width: 52px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .modal-progress-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+        .modal-progress-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #D4AF37;
+            cursor: pointer;
+        }
+        .modal-controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .modal-ctrl-group {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .modal-ctrl-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: #ffffff;
+            padding: 0.38rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .modal-ctrl-btn:hover {
+            background: #D4AF37;
+            color: #0F172A;
+        }
+        .modal-volume-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.22rem 0.6rem;
+            border-radius: 8px;
+            direction: ltr;
+        }
+        .modal-volume-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 72px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+        .modal-volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #f3d47d;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false" ondragstart="return false" class="bg-coptic-cream text-slate-800 font-cairo antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-coptic-navy text-white shadow-xl sticky top-0 z-50 border-b-2 border-coptic-gold">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center border-b border-amber-500/20 gap-2">
+            <div class="flex items-center justify-center space-x-3 space-x-reverse">
+                <div class="w-10 h-10 rounded-full bg-coptic-gold/20 flex items-center justify-center border border-coptic-gold">
+                    <i class="fa-solid fa-cross text-coptic-gold text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold text-white leading-tight">مدرسة التسبيح</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="text-center text-xs md:text-sm text-amber-100 font-semibold flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-full border border-coptic-gold/40">
+                    <i class="fa-solid fa-church text-coptic-gold"></i>
+                    <span>كنيسة الشهيد العظيم مارمرقس الرسول ببني صامت</span>
+                </div>
+                <a href="index.html" class="bg-coptic-gold text-coptic-navy border border-coptic-gold px-3 py-1.5 rounded-xl text-xs font-extrabold hover:bg-amber-400 transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-house"></i>
+                    <span>الرئيسية</span>
+                </a>
+                <button onclick="toggleMobileMenu()" class="text-white text-2xl p-1.5 bg-slate-800 rounded-lg border border-coptic-gold/40 focus:outline-none">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <nav class="max-w-7xl mx-auto px-4">
+            <ul class="flex flex-wrap justify-center gap-2 md:gap-6 text-xs md:text-sm font-semibold py-2">
+                <li><a href="index.html" class="nav-btn px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg hover:bg-coptic-gold hover:text-coptic-navy transition duration-200 inline-block">الرئيسية</a></li>
+                <li class="relative dropdown">
+                    <button class="px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg bg-coptic-gold/20 text-coptic-gold hover:bg-coptic-gold hover:text-coptic-navy transition duration-200 flex items-center gap-1">
+                        المكتبات <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </button>
+                    <ul class="dropdown-menu hidden absolute right-0 w-64 bg-coptic-navy border border-coptic-gold/40 rounded-lg shadow-2xl py-2 z-50 text-right">
+                        <li><a href="index.html#subjects-hub" class="block px-4 py-2 hover:bg-coptic-gold hover:text-coptic-navy">مكتبة الكُتب (المناهج)</a></li>
+                        <li><a href="library-audio.html" class="block px-4 py-2 hover:bg-coptic-gold hover:text-coptic-navy">المكتبة الصوتية (الألحان والتسبحة)</a></li>
+                        <li><a href="media-library.html" class="block px-4 py-2 bg-coptic-gold/15 text-coptic-gold font-bold hover:bg-coptic-gold hover:text-coptic-navy">مكتبة الوسائط</a></li>
+                    </ul>
+                </li>
+                <li><a href="results.html" class="nav-btn px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg hover:bg-coptic-gold hover:text-coptic-navy transition duration-200 inline-block">نتائج الطلاب</a></li>
+                <li><a href="index.html#contact" class="nav-btn px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg hover:bg-coptic-gold hover:text-coptic-navy transition duration-200 inline-block">التواصل والاقتراحات</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Mobile Sidebar -->
+    <div id="mobile-sidebar" class="fixed inset-0 bg-black/60 z-50 hidden transition-opacity duration-300">
+        <div class="fixed top-0 left-0 w-72 h-full bg-coptic-navy text-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto text-right border-l border-coptic-gold/30">
+            <div>
+                <div class="flex justify-between items-center mb-6 pb-3 border-b border-coptic-gold/30">
+                    <h3 class="font-bold text-lg text-coptic-gold">قائمة الموقع</h3>
+                    <button onclick="toggleMobileMenu()" class="text-white text-xl p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <ul class="space-y-4 text-sm font-semibold">
+                    <li><a href="index.html" class="block w-full text-right py-2 px-3 rounded-lg hover:bg-coptic-gold/20">الرئيسية</a></li>
+                    <li><a href="library-audio.html" class="block w-full text-right py-2 px-3 rounded-lg hover:bg-coptic-gold/20">المكتبة الصوتية</a></li>
+                    <li><a href="media-library.html" class="block w-full text-right py-2 px-3 rounded-lg bg-coptic-gold/20 text-coptic-gold font-bold">مكتبة الوسائط</a></li>
+                    <li><a href="results.html" class="block w-full text-right py-2 px-3 rounded-lg hover:bg-coptic-gold/20">نتائج الطلاب</a></li>
+                </ul>
+            </div>
+            <div class="text-center text-xs text-coptic-gold pt-4 border-t border-coptic-gold/30">
+                مدرسة التسبيح ببني صامت © 2026
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <!-- Hero Banner -->
+        <section class="coptic-pattern text-white py-14 px-4 text-center border-b-4 border-coptic-gold">
+            <div class="max-w-4xl mx-auto space-y-3">
+                <div class="w-16 h-16 bg-coptic-gold/20 text-coptic-gold rounded-2xl flex items-center justify-center mx-auto text-3xl border border-coptic-gold/50 shadow-lg">
+                    <i class="fa-solid fa-photo-film"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black text-coptic-gold">مكتبة الوسائط</h2>
+                <p class="text-slate-200 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+                    اختر القسم المطلوب للانتقال إلى تفاصيله.
+                </p>
+            </div>
+        </section>
+
+        <!-- 1. عرض الكارتين فقط بدون تفاصيل -->
+        <section id="cards-overview-section" class="max-w-5xl mx-auto px-4 py-14 text-right">
+            <div class="mb-8 flex items-center justify-between">
+                <a href="index.html" class="text-coptic-navy font-bold hover:underline flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>العودة للصفحة الرئيسية</span>
+                </a>
+                <span class="text-xs font-bold text-coptic-darkGold bg-amber-100/80 border border-coptic-gold/40 px-3 py-1.5 rounded-full">
+                    اضغط على الكارت لفتح التفاصيل
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+
+                <!-- الكارت الأول: فيديوهات مساعدة لشرح الدروس -->
+                <button type="button" onclick="openLessonsDetailsView()" class="card-shine text-right bg-white rounded-3xl shadow-xl border-2 border-coptic-navy/15 border-t-8 border-t-coptic-navy p-8 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1 transition duration-300 cursor-pointer group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-coptic-navy text-coptic-gold flex items-center justify-center text-3xl shadow-md border border-coptic-gold/40 shrink-0 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-coptic-navy leading-snug group-hover:text-coptic-darkGold transition">
+                                فيديوهات مساعدة لشرح الدروس
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-sm font-extrabold text-coptic-navy">
+                        <span>فتح القسم</span>
+                        <i class="fa-solid fa-arrow-left text-coptic-darkGold group-hover:-translate-x-1 transition-transform"></i>
+                    </div>
+                </button>
+
+                <!-- الكارت الثاني: مكتبة صور وفيديوهات مدرسة التسبيح -->
+                <button type="button" onclick="openSchoolGalleryView()" class="card-shine text-right bg-white rounded-3xl shadow-xl border-2 border-coptic-gold/30 border-t-8 border-t-coptic-gold p-8 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1 transition duration-300 cursor-pointer group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-coptic-gold text-coptic-navy flex items-center justify-center text-3xl shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-photo-film"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-coptic-navy leading-snug group-hover:text-coptic-darkGold transition">
+                                مكتبة صور وفيديوهات مدرسة التسبيح
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-sm font-extrabold text-coptic-darkGold">
+                        <span>فتح القسم</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                    </div>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- 2. تفاصيل الكارت الأول: فيديوهات مساعدة لشرح الدروس -->
+        <section id="lessons-details-section" class="hidden max-w-3xl mx-auto px-4 py-12 text-right">
+            <div class="mb-6 flex items-center justify-between">
+                <button type="button" onclick="backToCardsOverview()" class="text-coptic-navy font-extrabold hover:underline flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>العودة إلى الكروت</span>
+                </button>
+                <span class="text-xs font-extrabold text-coptic-navy bg-coptic-gold/25 border border-coptic-gold/50 px-3 py-1.5 rounded-full">
+                    فيديوهات مساعدة لشرح الدروس
+                </span>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-coptic-navy/15 border-t-8 border-t-coptic-navy p-7 md:p-9 space-y-6">
+                <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+                    <div class="w-14 h-14 rounded-2xl bg-coptic-navy text-coptic-gold flex items-center justify-center text-2xl shadow-md border border-coptic-gold/40 shrink-0">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-black text-coptic-navy">فيديوهات مساعدة لشرح الدروس</h3>
+                        <p class="text-xs md:text-sm text-slate-500 font-semibold mt-0.5">اختر الصف الدراسي والمادة والدرس لعرض الفيديو</p>
+                    </div>
+                </div>
+
+                <!-- اختيارات الطالب الثلاثة -->
+                <div class="space-y-4">
+                    <!-- 1. الصف الدراسي -->
+                    <div>
+                        <label for="grade-select" class="block text-sm font-extrabold text-coptic-navy mb-1.5">
+                            <i class="fa-solid fa-graduation-cap text-coptic-darkGold ml-1.5"></i>
+                            1. اختر الصف الدراسي
+                        </label>
+                        <select id="grade-select" onchange="handleGradeChange()" class="w-full p-3.5 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-slate-800 focus:outline-none focus:border-coptic-navy transition text-sm">
+                            <option value="">-- اختر الصف الدراسي --</option>
+                            <option value="grade-1">الصف الأول الابتدائي</option>
+                            <option value="grade-2">الصف الثاني الابتدائي</option>
+                            <option value="grade-3">الصف الثالث الابتدائي</option>
+                            <option value="grade-4">الصف الرابع الابتدائي</option>
+                            <option value="grade-5">الصف الخامس الابتدائي</option>
+                            <option value="grade-6">الصف السادس الابتدائي</option>
+                            <option value="prep-1">الصف الأول الإعدادي</option>
+                            <option value="prep-2">الصف الثاني الإعدادي</option>
+                            <option value="prep-3">الصف الثالث الإعدادي</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. المادة -->
+                    <div>
+                        <label for="subject-select" class="block text-sm font-extrabold text-coptic-navy mb-1.5">
+                            <i class="fa-solid fa-book-open text-coptic-burgundy ml-1.5"></i>
+                            2. اختر المادة
+                        </label>
+                        <select id="subject-select" onchange="handleSubjectChange()" disabled class="w-full p-3.5 bg-slate-100 border-2 border-slate-200 rounded-2xl font-bold text-slate-800 focus:outline-none focus:border-coptic-navy transition text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                            <option value="">-- اختر المادة --</option>
+                            <option value="bible">الكتاب المقدس</option>
+                            <option value="rituals">الطقس الكنسي</option>
+                            <option value="coptic">اللغة القبطية</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. الدرس -->
+                    <div>
+                        <label for="lesson-select" class="block text-sm font-extrabold text-coptic-navy mb-1.5">
+                            <i class="fa-solid fa-play-circle text-coptic-darkGold ml-1.5"></i>
+                            3. اختر الدرس
+                        </label>
+                        <select id="lesson-select" onchange="handleLessonChange()" disabled class="w-full p-3.5 bg-slate-100 border-2 border-slate-200 rounded-2xl font-bold text-slate-800 focus:outline-none focus:border-coptic-navy transition text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                            <option value="">-- سيتم إضافة الدروس لاحقاً --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- صندوق حالة الاختيار -->
+                <div id="lesson-status-box" class="p-4 rounded-2xl bg-amber-50/80 border border-coptic-gold/40 text-xs md:text-sm text-slate-700 leading-relaxed">
+                    <div class="flex items-center gap-2 font-extrabold text-coptic-darkGold mb-1">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>حالة اختيار الدرس</span>
+                    </div>
+                    <p id="lesson-status-text">
+                        اختر الصف الدراسي أولاً، ثم المادة، وستظهر الدروس فور إضافتها لاحقاً.
+                    </p>
+                </div>
+
+                <button id="open-lesson-btn" onclick="openSelectedLesson()" disabled class="w-full bg-coptic-navy text-coptic-gold font-extrabold py-3.5 px-5 rounded-2xl hover:bg-slate-800 transition flex items-center justify-center gap-2 border border-coptic-gold/40 shadow-md disabled:opacity-45 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-circle-play text-lg"></i>
+                    <span>عرض فيديو شرح الدرس</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. تفاصيل الكارت الثاني: مكتبة صور وفيديوهات مدرسة التسبيح -->
+        <section id="school-gallery-section" class="hidden max-w-5xl mx-auto px-4 py-12 text-right">
+            <div class="mb-6 flex items-center justify-between">
+                <button type="button" onclick="backToCardsOverview()" class="text-coptic-navy font-extrabold hover:underline flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>العودة إلى الكروت</span>
+                </button>
+                <span class="text-xs font-extrabold text-coptic-darkGold bg-amber-100/80 border border-coptic-gold/40 px-3 py-1.5 rounded-full">
+                    مكتبة صور وفيديوهات مدرسة التسبيح
+                </span>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-coptic-gold/30 border-t-8 border-t-coptic-gold p-7 md:p-9 space-y-6">
+                <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+                    <div class="w-14 h-14 rounded-2xl bg-coptic-gold text-coptic-navy flex items-center justify-center text-2xl shadow-md shrink-0">
+                        <i class="fa-solid fa-photo-film"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-black text-coptic-navy">مكتبة صور وفيديوهات مدرسة التسبيح</h3>
+                        <p class="text-xs md:text-sm text-slate-500 font-semibold mt-0.5">صور وفيديوهات أنشطة وخدمات مدرسة التسبيح</p>
+                    </div>
+                </div>
+
+                <div id="school-media-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-7 text-center flex flex-col items-center justify-center min-h-[190px]">
+                        <i class="fa-solid fa-image text-4xl text-coptic-darkGold mb-3"></i>
+                        <h4 class="font-extrabold text-coptic-navy text-base mb-1">صور مدرسة التسبيح</h4>
+                        <p class="text-xs text-slate-500">سيتم إضافة صور المدرسة هنا.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-7 text-center flex flex-col items-center justify-center min-h-[190px]">
+                        <i class="fa-solid fa-video text-4xl text-coptic-burgundy mb-3"></i>
+                        <h4 class="font-extrabold text-coptic-navy text-base mb-1">فيديوهات مدرسة التسبيح</h4>
+                        <p class="text-xs text-slate-500">سيتم إضافة فيديوهات المدرسة هنا.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal عرض فيديو الدرس بخصائص المشغل من index_2 -->
+    <div id="lesson-modal" oncontextmenu="return false" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 md:p-7 text-right shadow-2xl border-2 border-coptic-gold relative space-y-4">
+            <button onclick="closeLessonModal()" class="absolute top-4 left-4 w-10 h-10 bg-slate-100 text-slate-700 hover:bg-rose-100 hover:text-rose-600 rounded-full flex items-center justify-center transition font-bold z-10">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center justify-end gap-3 pb-3 border-b border-slate-200 pl-10">
+                <div>
+                    <h4 id="lesson-modal-title" class="text-xl font-black text-coptic-navy">فيديو شرح الدرس</h4>
+                    <p id="lesson-modal-meta" class="text-xs text-coptic-darkGold font-bold"></p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-coptic-navy text-coptic-gold flex items-center justify-center text-xl border border-coptic-gold/40 shrink-0">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+            </div>
+
+            <div class="modal-player-stage" id="modalPlayerStage" oncontextmenu="return false">
+                <div class="modal-video-box" id="modalVideoBox" translate="no">
+                    <div id="modalYtPlayer" style="display:none;"></div>
+                    <video id="modalDirectPlayer" controlsList="nodownload nofullscreen noremoteplayback noplaybackrate" disablePictureInPicture playsinline style="display:none;"></video>
+                    <iframe id="modalEmbedFrame" style="display:none;" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+
+                    <div class="modal-click-shield" id="modalClickShield" onclick="toggleModalPlayPause()" ondblclick="toggleModalFullscreen()" style="display:none;">
+                        <div class="modal-center-play" id="modalCenterPlayIcon">▶</div>
+                    </div>
+                </div>
+
+                <div class="modal-custom-controls" id="modalCustomControls">
+                    <div class="modal-timeline-row">
+                        <span class="modal-time-txt" id="modalCurrentTime">00:00</span>
+                        <input type="range" class="modal-progress-slider" id="modalProgressSlider" min="0" max="100" value="0" step="0.1" oninput="onModalSliderInput(this.value)" onchange="onModalSliderChange(this.value)">
+                        <span class="modal-time-txt" id="modalDurationTime">00:00</span>
+                    </div>
+
+                    <div class="modal-controls-row">
+                        <div class="modal-ctrl-group">
+                            <button type="button" class="modal-ctrl-btn" id="modalPlayPauseBtn" onclick="toggleModalPlayPause()">▶ تشغيل / إيقاف</button>
+                            <button type="button" class="modal-ctrl-btn" onclick="seekModalVideo(-10)">⏪ 10ث</button>
+                            <button type="button" class="modal-ctrl-btn" onclick="seekModalVideo(10)">10ث ⏩</button>
+                            <div class="modal-volume-box" title="التحكم في الصوت">
+                                <button type="button" class="modal-ctrl-btn" id="modalMuteBtn" onclick="toggleModalMute()" style="padding:0.2rem 0.45rem;">🔊</button>
+                                <input type="range" class="modal-volume-slider" id="modalVolumeSlider" min="0" max="100" value="100" oninput="onModalVolumeChange(this.value)">
+                                <span id="modalVolumePercent" style="font-size:0.75rem; font-weight:700; color:#e2e8f0; min-width:32px; text-align:center;">100%</span>
+                            </div>
+                        </div>
+
+                        <div class="modal-ctrl-group">
+                            <button type="button" class="modal-ctrl-btn" id="modalFullscreenBtn" onclick="toggleModalFullscreen()">⛶ ملء الشاشة</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeLessonModal()" class="w-full bg-coptic-navy text-coptic-gold font-extrabold py-3 rounded-2xl hover:bg-slate-800 transition">
+                إغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-coptic-navy text-slate-200 py-8 px-4 border-t-2 border-coptic-gold mt-12 text-center">
+        <p class="text-coptic-gold font-bold text-lg">كنيسة الشهيد العظيم مارمرقس الرسول ببني صامت</p>
+        <p class="text-xs text-slate-400">جميع الحقوق محفوظة © 2026 - مدرسة التسبيح</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        document.addEventListener('keydown', function (e) {
+            const key = (e.key || '').toLowerCase();
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+                (e.ctrlKey && ['s', 'u'].includes(key))
+            ) {
+                e.preventDefault();
+            }
+        });
+
+        const SUPABASE_URL = 'https://lbsesqswjizxhtimuzan.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_XdBm9Pdk2MFq8QCrWTXjqQ_Rel5TKDz';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const gradeLabels = {
+            'grade-1': 'الصف الأول الابتدائي',
+            'grade-2': 'الصف الثاني الابتدائي',
+            'grade-3': 'الصف الثالث الابتدائي',
+            'grade-4': 'الصف الرابع الابتدائي',
+            'grade-5': 'الصف الخامس الابتدائي',
+            'grade-6': 'الصف السادس الابتدائي',
+            'prep-1': 'الصف الأول الإعدادي',
+            'prep-2': 'الصف الثاني الإعدادي',
+            'prep-3': 'الصف الثالث الإعدادي'
+        };
+
+        const subjectLabels = {
+            'bible': 'الكتاب المقدس',
+            'rituals': 'الطقس الكنسي',
+            'coptic': 'اللغة القبطية'
+        };
+
+        const LESSON_PROGRESS_KEY = 'media_library_lesson_progress_v1';
+        let lessonsData = {};
+        let schoolMediaItems = [];
+        let activeLesson = null;
+        let modalYtPlayer = null;
+        let isModalYtReady = false;
+        let isModalYouTube = false;
+        let isModalDragging = false;
+        let modalProgressTimer = null;
+        let modalVolume = 100;
+        let lastModalNonZeroVolume = 100;
+        let modalPendingResume = null;
+
+        function onYouTubeIframeAPIReady() {
+            modalYtPlayer = new YT.Player('modalYtPlayer', {
+                videoId: '',
+                playerVars: {
+                    'playsinline': 1,
+                    'rel': 0,
+                    'modestbranding': 1,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'fs': 0,
+                    'cc_load_policy': 0,
+                    'iv_load_policy': 3,
+                    'hl': 'ar'
+                },
+                events: {
+                    'onReady': () => {
+                        isModalYtReady = true;
+                        applyModalVolume(modalVolume);
+                        startModalProgressTracker();
+                    },
+                    'onStateChange': onModalYtStateChange
+                }
+            });
+        }
+
+        function formatModalTime(secs) {
+            secs = Math.max(0, Math.floor(Number(secs) || 0));
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+            if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function extractYouTubeId(url) {
+            if (!url) return '';
+            if (url.includes('youtu.be/')) return url.split('youtu.be/')[1]?.split('?')[0]?.split('&')[0] || '';
+            if (url.includes('watch?v=')) return url.split('watch?v=')[1]?.split('&')[0] || '';
+            if (url.includes('/embed/')) return url.split('/embed/')[1]?.split('?')[0]?.split('&')[0] || '';
+            if (url.includes('/shorts/')) return url.split('/shorts/')[1]?.split('?')[0]?.split('&')[0] || '';
+            if (url.length === 11 && !url.includes('/')) return url;
+            return '';
+        }
+
+        function normalizeEmbedUrl(rawUrl) {
+            let url = (rawUrl || '').trim();
+            if (url.includes('drive.google.com')) {
+                url = url
+                    .replace('/view?usp=drive_link', '/preview')
+                    .replace('/view?usp=sharing', '/preview')
+                    .replace('/edit?usp=sharing', '/preview');
+                if (!url.includes('/preview')) {
+                    url = url.replace(/\/view(\?.*)?$/, '/preview').replace(/\/edit(\?.*)?$/, '/preview');
+                }
+            }
+            return url;
+        }
+
+        function getSavedLessonTime(lesson) {
+            if (!lesson || !lesson.id) return 0;
+            try {
+                const map = JSON.parse(localStorage.getItem(LESSON_PROGRESS_KEY) || '{}');
+                const val = map[String(lesson.id)];
+                return typeof val === 'number' && val > 2 ? val : 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function saveLessonTime(lesson, sec, dur) {
+            if (!lesson || !lesson.id || typeof sec !== 'number' || isNaN(sec)) return;
+            try {
+                const map = JSON.parse(localStorage.getItem(LESSON_PROGRESS_KEY) || '{}');
+                if (dur && dur > 15 && sec >= dur - 5) {
+                    delete map[String(lesson.id)];
+                } else if (sec > 2) {
+                    map[String(lesson.id)] = Math.floor(sec);
+                }
+                localStorage.setItem(LESSON_PROGRESS_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        function saveCurrentModalProgress() {
+            if (!activeLesson) return;
+            try {
+                if (isModalYouTube && isModalYtReady && modalYtPlayer && typeof modalYtPlayer.getCurrentTime === 'function') {
+                    saveLessonTime(activeLesson, modalYtPlayer.getCurrentTime(), modalYtPlayer.getDuration ? modalYtPlayer.getDuration() : 0);
+                } else {
+                    const directEl = document.getElementById('modalDirectPlayer');
+                    if (directEl && directEl.style.display !== 'none' && !isNaN(directEl.currentTime)) {
+                        saveLessonTime(activeLesson, directEl.currentTime, directEl.duration);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function applyModalVolume(vol) {
+            const clamped = Math.max(0, Math.min(100, Number(vol) || 0));
+            modalVolume = clamped;
+            if (clamped > 0) lastModalNonZeroVolume = clamped;
+
+            const slider = document.getElementById('modalVolumeSlider');
+            const pct = document.getElementById('modalVolumePercent');
+            const muteBtn = document.getElementById('modalMuteBtn');
+            if (slider) slider.value = clamped;
+            if (pct) pct.innerText = `${clamped}%`;
+            if (muteBtn) {
+                muteBtn.innerText = clamped === 0 ? '🔇' : (clamped < 50 ? '🔉' : '🔊');
+            }
+
+            try {
+                if (isModalYouTube && isModalYtReady && modalYtPlayer) {
+                    if (clamped === 0 && typeof modalYtPlayer.mute === 'function') modalYtPlayer.mute();
+                    else if (typeof modalYtPlayer.unMute === 'function') modalYtPlayer.unMute();
+                    if (typeof modalYtPlayer.setVolume === 'function') modalYtPlayer.setVolume(clamped);
+                }
+                const directEl = document.getElementById('modalDirectPlayer');
+                if (directEl) {
+                    directEl.volume = clamped / 100;
+                    directEl.muted = clamped === 0;
+                }
+            } catch (e) {}
+        }
+
+        function onModalVolumeChange(val) {
+            applyModalVolume(val);
+        }
+
+        function toggleModalMute() {
+            applyModalVolume(modalVolume > 0 ? 0 : (lastModalNonZeroVolume || 100));
+        }
+
+        function startModalProgressTracker() {
+            if (modalProgressTimer) clearInterval(modalProgressTimer);
+            modalProgressTimer = setInterval(() => {
+                if (isModalYouTube && isModalYtReady && modalYtPlayer && typeof modalYtPlayer.getDuration === 'function') {
+                    const dur = modalYtPlayer.getDuration();
+                    const cur = modalYtPlayer.getCurrentTime();
+                    if (dur > 0) {
+                        document.getElementById('modalDurationTime').innerText = formatModalTime(dur);
+                        if (!isModalDragging) {
+                            document.getElementById('modalCurrentTime').innerText = formatModalTime(cur);
+                            document.getElementById('modalProgressSlider').value = (cur / dur) * 100;
+                        }
+                        if (activeLesson && modalYtPlayer.getPlayerState && modalYtPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                            saveLessonTime(activeLesson, cur, dur);
+                        }
+                    }
+                }
+            }, 500);
+        }
+
+        function onModalYtStateChange(event) {
+            const shield = document.getElementById('modalClickShield');
+            const icon = document.getElementById('modalCenterPlayIcon');
+            const btn = document.getElementById('modalPlayPauseBtn');
+            if (event.data === YT.PlayerState.PLAYING) {
+                shield.classList.add('playing');
+                icon.innerText = '❚❚';
+                if (btn) btn.innerText = '❚❚ إيقاف مؤقت';
+                applyModalVolume(modalVolume);
+                if (modalPendingResume && modalPendingResume > 0 && modalYtPlayer && typeof modalYtPlayer.seekTo === 'function') {
+                    const cur = modalYtPlayer.getCurrentTime ? modalYtPlayer.getCurrentTime() : 0;
+                    if (Math.abs(cur - modalPendingResume) > 3) {
+                        modalYtPlayer.seekTo(modalPendingResume, true);
+                    }
+                    modalPendingResume = null;
+                }
+            } else {
+                shield.classList.remove('playing');
+                icon.innerText = '▶';
+                if (btn) btn.innerText = '▶ تشغيل / إيقاف';
+                if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                    saveCurrentModalProgress();
+                }
+            }
+        }
+
+        function toggleModalPlayPause() {
+            if (isModalYouTube && modalYtPlayer && typeof modalYtPlayer.getPlayerState === 'function') {
+                if (modalYtPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                    modalYtPlayer.pauseVideo();
+                    saveCurrentModalProgress();
+                } else {
+                    modalYtPlayer.playVideo();
+                }
+            } else {
+                const directEl = document.getElementById('modalDirectPlayer');
+                if (directEl && directEl.style.display !== 'none') {
+                    if (directEl.paused) directEl.play();
+                    else directEl.pause();
+                }
+            }
+        }
+
+        function seekModalVideo(secs) {
+            if (isModalYouTube && modalYtPlayer && typeof modalYtPlayer.getCurrentTime === 'function') {
+                const target = Math.max(0, modalYtPlayer.getCurrentTime() + secs);
+                modalYtPlayer.seekTo(target, true);
+                if (activeLesson && modalYtPlayer.getDuration) {
+                    saveLessonTime(activeLesson, target, modalYtPlayer.getDuration());
+                }
+            } else {
+                const directEl = document.getElementById('modalDirectPlayer');
+                if (directEl && directEl.style.display !== 'none') {
+                    const target = Math.max(0, directEl.currentTime + secs);
+                    directEl.currentTime = target;
+                    if (activeLesson && directEl.duration) {
+                        saveLessonTime(activeLesson, target, directEl.duration);
+                    }
+                }
+            }
+        }
+
+        function onModalSliderInput(percent) {
+            isModalDragging = true;
+            if (isModalYouTube && modalYtPlayer && modalYtPlayer.getDuration) {
+                document.getElementById('modalCurrentTime').innerText = formatModalTime((percent / 100) * modalYtPlayer.getDuration());
+            } else {
+                const directEl = document.getElementById('modalDirectPlayer');
+                if (directEl && directEl.duration) {
+                    document.getElementById('modalCurrentTime').innerText = formatModalTime((percent / 100) * directEl.duration);
+                }
+            }
+        }
+
+        function onModalSliderChange(percent) {
+            isModalDragging = false;
+            if (isModalYouTube && modalYtPlayer && modalYtPlayer.getDuration) {
+                const target = (percent / 100) * modalYtPlayer.getDuration();
+                modalYtPlayer.seekTo(target, true);
+                if (activeLesson) saveLessonTime(activeLesson, target, modalYtPlayer.getDuration());
+            } else {
+                const directEl = document.getElementById('modalDirectPlayer');
+                if (directEl && directEl.duration) {
+                    const target = (percent / 100) * directEl.duration;
+                    directEl.currentTime = target;
+                    if (activeLesson) saveLessonTime(activeLesson, target, directEl.duration);
+                }
+            }
+        }
+
+        function toggleModalFullscreen() {
+            const stage = document.getElementById('modalPlayerStage');
+            if (!stage) return;
+            const activeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!activeFs) {
+                if (stage.requestFullscreen) stage.requestFullscreen();
+                else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        const directModalVideo = document.getElementById('modalDirectPlayer');
+        if (directModalVideo) {
+            directModalVideo.addEventListener('loadedmetadata', () => {
+                if (modalPendingResume && modalPendingResume > 0 && modalPendingResume < directModalVideo.duration) {
+                    directModalVideo.currentTime = modalPendingResume;
+                    modalPendingResume = null;
+                }
+                document.getElementById('modalDurationTime').innerText = formatModalTime(directModalVideo.duration);
+            });
+            directModalVideo.addEventListener('timeupdate', () => {
+                if (activeLesson && !isModalYouTube && !isModalDragging && directModalVideo.duration > 0) {
+                    document.getElementById('modalCurrentTime').innerText = formatModalTime(directModalVideo.currentTime);
+                    document.getElementById('modalProgressSlider').value = (directModalVideo.currentTime / directModalVideo.duration) * 100;
+                    saveLessonTime(activeLesson, directModalVideo.currentTime, directModalVideo.duration);
+                }
+            });
+            directModalVideo.addEventListener('play', () => {
+                document.getElementById('modalClickShield').classList.add('playing');
+                document.getElementById('modalCenterPlayIcon').innerText = '❚❚';
+                document.getElementById('modalPlayPauseBtn').innerText = '❚❚ إيقاف مؤقت';
+            });
+            directModalVideo.addEventListener('pause', () => {
+                document.getElementById('modalClickShield').classList.remove('playing');
+                document.getElementById('modalCenterPlayIcon').innerText = '▶';
+                document.getElementById('modalPlayPauseBtn').innerText = '▶ تشغيل / إيقاف';
+                saveCurrentModalProgress();
+            });
+        }
+
+        async function loadMediaFromSupabase() {
+            const { data: lessons, error: lessonsError } = await supabaseClient
+                .from('lesson_videos')
+                .select('*')
+                .order('created_at', { ascending: true });
+
+            if (lessonsError) {
+                console.error('خطأ في جلب فيديوهات الدروس:', lessonsError);
+            }
+
+            lessonsData = {};
+            if (lessons && lessons.length > 0) {
+                lessons.forEach(row => {
+                    if (!lessonsData[row.grade_key]) {
+                        lessonsData[row.grade_key] = {};
+                    }
+                    if (!lessonsData[row.grade_key][row.subject_key]) {
+                        lessonsData[row.grade_key][row.subject_key] = [];
+                    }
+                    lessonsData[row.grade_key][row.subject_key].push({
+                        id: row.id,
+                        title: row.lesson_title,
+                        videoUrl: row.video_url
+                    });
+                });
+            }
+
+            const { data: schoolMedia, error: schoolError } = await supabaseClient
+                .from('school_media')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (schoolError) {
+                console.error('خطأ في جلب وسائط المدرسة:', schoolError);
+            }
+
+            schoolMediaItems = (schoolMedia || []).map(row => ({
+                type: row.media_type,
+                title: row.title,
+                url: row.media_url
+            }));
+
+            renderSchoolMediaItems();
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-sidebar').classList.toggle('hidden');
+        }
+
+        function hideAllSections() {
+            document.getElementById('cards-overview-section').classList.add('hidden');
+            document.getElementById('lessons-details-section').classList.add('hidden');
+            document.getElementById('school-gallery-section').classList.add('hidden');
+        }
+
+        function backToCardsOverview() {
+            hideAllSections();
+            document.getElementById('cards-overview-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openLessonsDetailsView() {
+            hideAllSections();
+            document.getElementById('lessons-details-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openSchoolGalleryView() {
+            renderSchoolMediaItems();
+            hideAllSections();
+            document.getElementById('school-gallery-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleGradeChange() {
+            const gradeVal = document.getElementById('grade-select').value;
+            const subjectSelect = document.getElementById('subject-select');
+            const lessonSelect = document.getElementById('lesson-select');
+            const openBtn = document.getElementById('open-lesson-btn');
+            const statusText = document.getElementById('lesson-status-text');
+
+            subjectSelect.value = '';
+            lessonSelect.innerHTML = '<option value="">-- سيتم إضافة الدروس لاحقاً --</option>';
+            lessonSelect.disabled = true;
+            openBtn.disabled = true;
+
+            if (!gradeVal) {
+                subjectSelect.disabled = true;
+                subjectSelect.classList.add('bg-slate-100');
+                subjectSelect.classList.remove('bg-slate-50');
+                statusText.textContent = 'اختر الصف الدراسي أولاً، ثم المادة، وستظهر الدروس فور إضافتها لاحقاً.';
+                return;
+            }
+
+            subjectSelect.disabled = false;
+            subjectSelect.classList.remove('bg-slate-100');
+            subjectSelect.classList.add('bg-slate-50');
+            statusText.textContent = `تم اختيار (${gradeLabels[gradeVal]}). الآن اختر المادة.`;
+        }
+
+        function handleSubjectChange() {
+            const gradeVal = document.getElementById('grade-select').value;
+            const subjectVal = document.getElementById('subject-select').value;
+            const lessonSelect = document.getElementById('lesson-select');
+            const openBtn = document.getElementById('open-lesson-btn');
+            const statusText = document.getElementById('lesson-status-text');
+
+            openBtn.disabled = true;
+
+            if (!gradeVal || !subjectVal) {
+                lessonSelect.innerHTML = '<option value="">-- سيتم إضافة الدروس لاحقاً --</option>';
+                lessonSelect.disabled = true;
+                return;
+            }
+
+            const availableLessons = (lessonsData[gradeVal] && lessonsData[gradeVal][subjectVal]) || [];
+
+            if (availableLessons.length === 0) {
+                lessonSelect.innerHTML = '<option value="">-- سيتم إضافة الدروس لاحقاً --</option>';
+                lessonSelect.disabled = true;
+                statusText.textContent = `الصف: ${gradeLabels[gradeVal]} | المادة: ${subjectLabels[subjectVal]} — سيتم إضافة الدروس لاحقاً.`;
+            } else {
+                lessonSelect.disabled = false;
+                lessonSelect.classList.remove('bg-slate-100');
+                lessonSelect.classList.add('bg-slate-50');
+                lessonSelect.innerHTML = '<option value="">-- اختر الدرس --</option>' + availableLessons.map(lesson =>
+                    `<option value="${lesson.id}">${lesson.title}</option>`
+                ).join('');
+                statusText.textContent = `تم العثور على ${availableLessons.length} درس في مادة (${subjectLabels[subjectVal]}) لـ (${gradeLabels[gradeVal]}).`;
+            }
+        }
+
+        function handleLessonChange() {
+            const lessonVal = document.getElementById('lesson-select').value;
+            document.getElementById('open-lesson-btn').disabled = !lessonVal;
+        }
+
+        function openSelectedLesson() {
+            const gradeVal = document.getElementById('grade-select').value;
+            const subjectVal = document.getElementById('subject-select').value;
+            const lessonVal = document.getElementById('lesson-select').value;
+
+            if (!gradeVal || !subjectVal || !lessonVal) return;
+
+            const lessons = (lessonsData[gradeVal] && lessonsData[gradeVal][subjectVal]) || [];
+            const selectedLesson = lessons.find(l => String(l.id) === String(lessonVal));
+            if (!selectedLesson) return;
+
+            activeLesson = selectedLesson;
+            const savedSec = getSavedLessonTime(selectedLesson);
+            modalPendingResume = savedSec > 0 ? savedSec : 0;
+
+            document.getElementById('lesson-modal-title').textContent = selectedLesson.title;
+            document.getElementById('lesson-modal-meta').textContent = `${gradeLabels[gradeVal]} • ${subjectLabels[subjectVal]}`;
+
+            const rawUrl = (selectedLesson.videoUrl || '').trim();
+            const ytEl = document.getElementById('modalYtPlayer');
+            const directEl = document.getElementById('modalDirectPlayer');
+            const embedEl = document.getElementById('modalEmbedFrame');
+            const shieldEl = document.getElementById('modalClickShield');
+            const controlsEl = document.getElementById('modalCustomControls');
+
+            document.getElementById('modalCurrentTime').innerText = formatModalTime(savedSec);
+            document.getElementById('modalDurationTime').innerText = '00:00';
+            document.getElementById('modalProgressSlider').value = 0;
+
+            const ytId = extractYouTubeId(rawUrl);
+            if (ytId) {
+                isModalYouTube = true;
+                ytEl.style.display = 'block';
+                directEl.style.display = 'none';
+                embedEl.style.display = 'none';
+                shieldEl.style.display = 'flex';
+                controlsEl.style.display = 'flex';
+
+                if (isModalYtReady && modalYtPlayer && typeof modalYtPlayer.loadVideoById === 'function') {
+                    modalYtPlayer.loadVideoById({
+                        videoId: ytId,
+                        startSeconds: savedSec > 0 ? savedSec : 0
+                    });
+                    applyModalVolume(modalVolume);
+                }
+            } else if (rawUrl.toLowerCase().includes('.mp4') || rawUrl.toLowerCase().includes('.webm') || rawUrl.toLowerCase().includes('.ogg')) {
+                isModalYouTube = false;
+                ytEl.style.display = 'none';
+                directEl.style.display = 'block';
+                embedEl.style.display = 'none';
+                shieldEl.style.display = 'flex';
+                controlsEl.style.display = 'flex';
+                directEl.src = rawUrl;
+                applyModalVolume(modalVolume);
+            } else {
+                isModalYouTube = false;
+                ytEl.style.display = 'none';
+                directEl.style.display = 'none';
+                embedEl.style.display = 'block';
+                shieldEl.style.display = 'none';
+                controlsEl.style.display = 'none';
+                embedEl.src = normalizeEmbedUrl(rawUrl);
+            }
+
+            document.getElementById('lesson-modal').classList.remove('hidden');
+        }
+
+        function closeLessonModal() {
+            saveCurrentModalProgress();
+            try {
+                if (isModalYouTube && modalYtPlayer && typeof modalYtPlayer.pauseVideo === 'function') {
+                    modalYtPlayer.pauseVideo();
+                }
+                const directEl = document.getElementById('modalDirectPlayer');
+                if (directEl && !directEl.paused) directEl.pause();
+                document.getElementById('modalEmbedFrame').src = '';
+            } catch (e) {}
+            document.getElementById('lesson-modal').classList.add('hidden');
+        }
+
+        function renderSchoolMediaItems() {
+            const grid = document.getElementById('school-media-grid');
+            if (!grid) return;
+
+            if (schoolMediaItems.length > 0) {
+                grid.innerHTML = schoolMediaItems.map(item => {
+                    if (item.type === 'video') {
+                        return `
+                            <div oncontextmenu="return false" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-right">
+                                <video controls controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false" class="w-full h-48 rounded-xl bg-black mb-2" src="${item.url}"></video>
+                                <h4 class="font-extrabold text-coptic-navy text-sm">${item.title}</h4>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div oncontextmenu="return false" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-right">
+                            <img src="${item.url}" alt="${item.title}" draggable="false" oncontextmenu="return false" class="w-full h-48 object-cover rounded-xl mb-2">
+                            <h4 class="font-extrabold text-coptic-navy text-sm">${item.title}</h4>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                grid.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-7 text-center flex flex-col items-center justify-center min-h-[190px]">
+                        <i class="fa-solid fa-image text-4xl text-coptic-darkGold mb-3"></i>
+                        <h4 class="font-extrabold text-coptic-navy text-base mb-1">صور مدرسة التسبيح</h4>
+                        <p class="text-xs text-slate-500">سيتم إضافة صور المدرسة هنا.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-7 text-center flex flex-col items-center justify-center min-h-[190px]">
+                        <i class="fa-solid fa-video text-4xl text-coptic-burgundy mb-3"></i>
+                        <h4 class="font-extrabold text-coptic-navy text-base mb-1">فيديوهات مدرسة التسبيح</h4>
+                        <p class="text-xs text-slate-500">سيتم إضافة فيديوهات المدرسة هنا.</p>
+                    </div>
+                `;
+            }
+        }
+
+        loadMediaFromSupabase();
+    </script>
+</body>
+</html>
