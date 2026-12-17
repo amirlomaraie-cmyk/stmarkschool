@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الامتحانات الإلكترونية - مدرسة التسبيح</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coptic: {
+                            gold: '#D4AF37',
+                            darkGold: '#AA7C11',
+                            navy: '#0F172A',
+                            cream: '#FBF9F5'
+                        }
+                    },
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FBF9F5;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        input, select, textarea {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+        .exam-protected-blur {
+            filter: blur(10px);
+            opacity: 0.35;
+            transition: filter 0.15s ease, opacity 0.15s ease;
+        }
+        .subject-card { transition: all 0.25s ease; }
+        .subject-card:hover {
+            transform: translateY(-3px);
+            border-color: #D4AF37;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+        }
+        @media print {
+            body { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-coptic-cream text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <header class="bg-coptic-navy text-white shadow-xl sticky top-0 z-50 border-b-2 border-coptic-gold">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-coptic-gold/20 flex items-center justify-center border border-coptic-gold">
+                    <i class="fa-solid fa-cross text-coptic-gold text-xl"></i>
+                </div>
+                <h1 class="text-xl md:text-2xl font-extrabold text-white leading-tight">مدرسة التسبيح</h1>
+            </div>
+
+            <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap justify-center">
+                <div class="text-xs md:text-sm text-amber-100 font-semibold flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-full border border-coptic-gold/40">
+                    <i class="fa-solid fa-church text-coptic-gold"></i>
+                    <span>كنيسة الشهيد العظيم مارمرقس الرسول ببني صامت</span>
+                </div>
+                <span class="bg-coptic-gold text-coptic-navy px-3 py-1.5 rounded-xl text-xs font-extrabold shadow">
+                    الامتحانات الإلكترونية
+                </span>
+                <a href="index.html" onclick="return handleHomeNavigation(event)"
+                    class="bg-slate-800 hover:bg-coptic-gold text-coptic-gold hover:text-coptic-navy border border-coptic-gold/60 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-house"></i>
+                    <span>العودة إلى الصفحة الرئيسية</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow py-8 px-4">
+        <div class="max-w-5xl mx-auto space-y-6">
+
+            <!-- 1. إدخال كود الطالب وزر الاستعلام -->
+            <section id="section-lookup" class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border border-slate-200 text-right">
+                <div class="flex justify-start mb-4">
+                    <a href="index.html"
+                        class="inline-flex items-center gap-2 text-xs md:text-sm font-extrabold text-coptic-navy bg-slate-100 hover:bg-coptic-gold/25 border border-slate-300 hover:border-coptic-gold px-4 py-2 rounded-xl transition">
+                        <i class="fa-solid fa-arrow-right text-coptic-darkGold"></i>
+                        <span>العودة إلى الصفحة الرئيسية</span>
+                    </a>
+                </div>
+
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-coptic-gold/20 text-coptic-darkGold rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner border border-coptic-gold">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-coptic-navy">الاستعلام عن الطالب</h2>
+                </div>
+
+                <div class="max-w-xl mx-auto bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200 space-y-5">
+                    <div>
+                        <label class="block font-bold text-slate-700 text-sm mb-2">كود الطالب:</label>
+                        <input type="text" id="student-code-input"
+                            class="w-full p-3.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-coptic-navy text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 text-sm mb-2">التيرم الدراسي:</label>
+                        <select id="term-select" class="w-full p-3.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-coptic-navy text-sm">
+                            <option value="1" selected>التيرم الأول</option>
+                            <option value="2">التيرم الثاني</option>
+                        </select>
+                    </div>
+
+                    <div id="lookup-error" class="hidden bg-rose-50 border border-rose-300 text-rose-700 p-3 rounded-xl text-xs font-bold"></div>
+
+                    <button onclick="fetchStudentInfo()" id="btn-lookup"
+                        class="w-full bg-coptic-navy text-coptic-gold font-extrabold py-3.5 rounded-xl hover:bg-slate-800 transition shadow-md border border-coptic-gold/40 flex items-center justify-center gap-2 text-base">
+                        <i class="fa-solid fa-search"></i>
+                        <span>الاستعلام عن الطالب</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. بيانات الطالب ومربع مواعيد الامتحان وحالة الإتاحة والكروت الثلاثة -->
+            <section id="section-profile" class="hidden bg-white rounded-3xl shadow-xl p-6 md:p-10 border border-slate-200 text-right space-y-6">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-coptic-navy">بيانات الطالب والمواد</h2>
+                        <p id="profile-subtitle" class="text-xs md:text-sm text-slate-500 mt-1">اختر كارت المادة للدخول أو عرض درجتك في المواد التي امتحنتها</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="resetAll()" class="bg-slate-100 text-slate-700 font-bold px-4 py-2 rounded-xl hover:bg-slate-200 transition text-xs border border-slate-300">
+                            <i class="fa-solid fa-rotate-right ml-1"></i>
+                            استعلام بكود آخر
+                        </button>
+                        <a href="index.html"
+                            class="bg-coptic-navy text-coptic-gold font-bold px-4 py-2 rounded-xl hover:bg-slate-800 transition text-xs border border-coptic-gold/40 inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-house"></i>
+                            <span>العودة إلى الصفحة الرئيسية</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- مربع موعد بدء الامتحان ونهايته وحالة الإتاحة الحالية للفصل -->
+                <div id="student-class-schedule-box" class="rounded-2xl p-5 border-2 bg-amber-50/80 border-coptic-gold space-y-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-coptic-navy text-coptic-gold flex items-center justify-center text-base border border-coptic-gold/40 flex-shrink-0">
+                                <i class="fa-solid fa-calendar-clock"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm md:text-base font-extrabold text-coptic-navy">
+                                    مواعيد الامتحان وحالة الإتاحة الحالية — <span id="schedule-class-title" class="text-coptic-darkGold"></span>
+                                </h3>
+                                <p id="schedule-availability-detail" class="text-xs font-bold text-slate-700 mt-0.5"></p>
+                            </div>
+                        </div>
+
+                        <span id="schedule-availability-badge" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border"></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white/90 rounded-xl p-3 border border-amber-200">
+                            <span class="text-slate-500 font-bold block mb-1">
+                                <i class="fa-solid fa-play text-emerald-600 ml-1"></i>
+                                موعد بدء الامتحان:
+                            </span>
+                            <span id="schedule-start-display" class="font-extrabold text-sm text-coptic-navy"></span>
+                        </div>
+                        <div class="bg-white/90 rounded-xl p-3 border border-amber-200">
+                            <span class="text-slate-500 font-bold block mb-1">
+                                <i class="fa-solid fa-flag-checkered text-rose-600 ml-1"></i>
+                                موعد نهاية الامتحان:
+                            </span>
+                            <span id="schedule-end-display" class="font-extrabold text-sm text-coptic-navy"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تنبيه الكود الاستثنائي للتجربة -->
+                <div id="test-code-banner" class="hidden bg-amber-50 border-2 border-coptic-gold rounded-2xl p-4 text-xs md:text-sm font-extrabold text-coptic-navy flex items-center gap-3 shadow-xs">
+                    <i class="fa-solid fa-flask-vial text-coptic-darkGold text-xl flex-shrink-0"></i>
+                    <span id="test-code-banner-text"></span>
+                </div>
+
+                <!-- كارت بيانات الطالب -->
+                <div class="bg-coptic-navy text-white rounded-2xl p-5 md:p-6 border-2 border-coptic-gold shadow-lg grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-700">
+                        <span class="text-amber-200/80 text-xs block mb-1">اسم الطالب</span>
+                        <span id="info-name" class="font-extrabold text-base text-white"></span>
+                    </div>
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-700">
+                        <span class="text-amber-200/80 text-xs block mb-1">كود الطالب</span>
+                        <span id="info-code" class="font-extrabold text-base text-coptic-gold"></span>
+                    </div>
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-700">
+                        <span class="text-amber-200/80 text-xs block mb-1">المستوى الدراسي</span>
+                        <span id="info-level" class="font-extrabold text-sm text-white"></span>
+                    </div>
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-700">
+                        <span class="text-amber-200/80 text-xs block mb-1">الفصل الدراسي</span>
+                        <span id="info-class" class="font-extrabold text-sm text-white"></span>
+                    </div>
+                </div>
+
+                <!-- حاوية المواد والدرجات (تُخفى بالكامل عندما يكون الامتحان غير متاح) -->
+                <div id="subjects-and-grades-wrapper" class="space-y-6">
+                    <!-- الكروت الثلاثة للمواد -->
+                    <div id="three-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+                    <!-- صندوق عرض الدرجة عند الضغط على مادة امتحنها الطالب -->
+                    <div id="subject-score-banner" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 text-sm font-extrabold text-emerald-950 flex justify-between items-center gap-3 shadow-sm">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-award text-emerald-600 text-xl"></i>
+                            <span id="subject-score-banner-text"></span>
+                        </div>
+                        <button type="button" onclick="document.getElementById('subject-score-banner').classList.add('hidden')" class="text-emerald-700 hover:text-rose-600">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- صندوق التحقق بالرقم السري للامتحانات الإلكترونية -->
+                    <div id="serial-verify-box" class="hidden bg-amber-50 border-2 border-coptic-gold rounded-2xl p-6 space-y-4 shadow-md">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-base md:text-lg font-extrabold text-coptic-navy">
+                                التحقق لدخول امتحان: <span id="selected-subject-title" class="text-coptic-darkGold"></span>
+                            </h4>
+                            <button onclick="closeVerifyBox()" class="text-slate-500 hover:text-rose-600 text-sm font-bold">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+                        <p id="serial-verify-hint" class="text-xs md:text-sm text-slate-700 font-bold">أدخل الرقم السري</p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="serial-verify-input" oninput="handleSerialInputChange()" placeholder="أدخل الرقم السري..."
+                                class="flex-1 p-3 bg-white border border-slate-300 rounded-xl font-bold text-slate-800 focus:outline-none focus:border-coptic-navy text-sm">
+
+                            <button type="button" id="btn-show-unblock" onclick="openUnblockAlert()"
+                                class="hidden bg-amber-600 text-white font-extrabold px-6 py-3 rounded-xl hover:bg-amber-700 transition shadow text-sm">
+                                <i class="fa-solid fa-unlock-keyhole ml-1"></i>
+                                فك الحظر
+                            </button>
+
+                            <button type="button" id="btn-start-after-unblock" onclick="startExamFromReadyButton()"
+                                class="hidden bg-emerald-600 text-white font-extrabold px-6 py-3 rounded-xl hover:bg-emerald-700 transition shadow text-sm">
+                                <i class="fa-solid fa-play ml-1"></i>
+                                بدء الامتحان
+                            </button>
+
+                            <button type="button" id="btn-normal-verify" onclick="confirmSerialAndStart()"
+                                class="bg-coptic-navy text-coptic-gold font-extrabold px-6 py-3 rounded-xl hover:bg-slate-800 transition border border-coptic-gold/40 text-sm">
+                                <i class="fa-solid fa-check-circle ml-1"></i>
+                                تحقق
+                            </button>
+                        </div>
+                        <p id="unblock-ready-note" class="hidden text-emerald-700 text-xs font-extrabold">
+                            تم فك الحظر بنجاح. اضغط على زر «بدء الامتحان» للانتقال إلى الأسئلة.
+                        </p>
+                        <p id="serial-error" class="hidden text-rose-600 text-xs font-bold"></p>
+                    </div>
+
+                    <!-- تنبيه للمواد اليدوية عند الضغط عليها -->
+                    <div id="manual-info-box" class="hidden bg-slate-100 border border-slate-300 rounded-2xl p-4 text-sm font-bold text-coptic-navy flex justify-between items-center">
+                        <span id="manual-info-text"></span>
+                        <button onclick="document.getElementById('manual-info-box').classList.add('hidden')" class="text-slate-500 hover:text-rose-600">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. قسم أسئلة الامتحان -->
+            <section id="section-exam" class="hidden bg-white rounded-3xl shadow-xl p-6 md:p-10 border border-slate-200 text-right space-y-6">
+                <div class="bg-coptic-navy text-white p-4 rounded-2xl border border-coptic-gold/50 flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <span id="exam-subject-badge" class="bg-coptic-gold text-coptic-navy text-xs font-extrabold px-3 py-1 rounded-full inline-block mb-1">الكتاب المُقدَّس</span>
+                        <h3 id="exam-student-header" class="text-sm font-bold text-amber-100"></h3>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openExitApprovalModal('تم طلب الخروج من صفحة الامتحان أثناء الجلسة.')"
+                            class="bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/50 px-3 py-1.5 rounded-xl text-xs font-extrabold transition">
+                            <i class="fa-solid fa-right-from-bracket ml-1"></i>
+                            طلب خروج
+                        </button>
+                        <div class="text-left">
+                            <span class="text-xs text-amber-200 block">السؤال</span>
+                            <span class="text-lg font-black text-coptic-gold">
+                                <span id="q-current">1</span> / <span id="q-total">0</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-700 text-base"></i>
+                    <span>تنبيه الموبايل: لك محاولة واحدة فقط! ممنوع الخروج من المتصفح أو الرجوع للخلف إلا بعد الموافقة على الخروج، والامتحان مؤمّن ضد النسخ واللصق والتصوير.</span>
+                </div>
+
+                <div id="exam-question-card" class="bg-slate-900 text-white p-6 md:p-8 rounded-2xl border-2 border-coptic-gold shadow-xl space-y-6">
+                    <h4 id="q-text" class="text-lg md:text-2xl font-extrabold text-amber-100 leading-relaxed text-center"></h4>
+                    <div id="q-options" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                    <p id="q-required-error" class="hidden text-rose-300 text-xs md:text-sm font-extrabold text-center bg-rose-950/60 border border-rose-500/50 py-2.5 px-4 rounded-xl">
+                        من فضلك اختر إجابة للسؤال الحالي قبل الانتقال للسؤال التالي.
+                    </p>
+                </div>
+
+                <div id="submit-error-banner" class="hidden bg-rose-50 border border-rose-300 text-rose-700 p-3.5 rounded-xl text-xs md:text-sm font-extrabold text-center"></div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="prevQ()" id="btn-prev-q"
+                        class="bg-slate-200 text-slate-700 font-bold px-5 py-3 rounded-xl hover:bg-slate-300 transition text-sm disabled:opacity-40">
+                        <i class="fa-solid fa-arrow-right ml-1"></i>
+                        السابق
+                    </button>
+
+                    <button onclick="nextOrSubmitQ()" id="btn-next-q"
+                        class="bg-coptic-navy text-coptic-gold font-extrabold px-7 py-3 rounded-xl hover:bg-slate-800 transition shadow-md border border-coptic-gold/40 text-sm md:text-base">
+                        التالي
+                        <i class="fa-solid fa-arrow-left mr-1"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. شاشة ما بعد انتهاء الامتحان -->
+            <section id="section-submitted" class="hidden bg-white rounded-3xl shadow-xl p-8 md:p-12 border border-slate-200 text-center space-y-6">
+                <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl border-2 border-emerald-300">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-coptic-navy">تم تسليم إجابتك بنجاح</h2>
+                    <p id="submitted-subject-label" class="text-sm font-bold text-slate-500"></p>
+                </div>
+
+                <div id="submitted-score-box" class="max-w-md mx-auto bg-coptic-navy text-white rounded-2xl p-6 border-2 border-coptic-gold shadow-lg space-y-2">
+                    <span class="text-xs font-bold text-amber-200 block">درجتك في الامتحان</span>
+                    <div id="submitted-score-value" class="text-3xl md:text-4xl font-black text-coptic-gold"></div>
+                    <p id="submitted-score-summary" class="text-xs text-amber-100 font-semibold"></p>
+                </div>
+
+                <p id="email-dispatch-status" class="text-xs md:text-sm font-bold text-slate-600"></p>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button onclick="backToProfile()"
+                        class="bg-coptic-navy text-coptic-gold font-extrabold px-7 py-3 rounded-xl hover:bg-slate-800 transition border border-coptic-gold/40 text-sm">
+                        العودة إلى المواد
+                    </button>
+                    <a href="index.html"
+                        class="bg-coptic-gold text-coptic-navy font-extrabold px-7 py-3 rounded-xl hover:bg-coptic-darkGold hover:text-white transition text-sm inline-flex items-center gap-2">
+                        <i class="fa-solid fa-house"></i>
+                        <span>العودة إلى الصفحة الرئيسية</span>
+                    </a>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- نافذة تأكيد فك الحظر للمشرف (نعم / لا) -->
+    <div id="unblock-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 border-2 border-coptic-gold shadow-2xl text-center space-y-5">
+            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-3xl border border-amber-300">
+                <i class="fa-solid fa-unlock-keyhole"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-coptic-navy">تنبيه المشرف: فك حظر الامتحان</h3>
+            <p id="unblock-modal-msg" class="text-sm text-slate-700 font-semibold leading-relaxed"></p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="confirmUnblockYes()" class="flex-1 bg-emerald-600 text-white font-extrabold py-3 rounded-xl hover:bg-emerald-700 transition shadow">نعم</button>
+                <button onclick="confirmUnblockNo()" class="flex-1 bg-rose-600 text-white font-extrabold py-3 rounded-xl hover:bg-rose-700 transition shadow">لا</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحذير المشدد ومنع الخروج إلا بعد الموافقة -->
+    <div id="strict-warning-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 border-2 border-rose-600 shadow-2xl text-center space-y-5">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-3xl border border-rose-300">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="strict-warning-title" class="text-xl font-extrabold text-rose-700">تحذير مشدد: ممنوع الخروج دون موافقة!</h3>
+            <p id="strict-warning-msg" class="text-sm text-slate-800 font-bold leading-relaxed">
+                تحذير مشدد: لك محاولة واحدة فقط في هذا الامتحان! الخروج من المتصفح أو تبديل التطبيق أو الضغط على زر الرجوع في الموبايل يُعد مخالفة جسيمة، ولا يُسمح بالخروج إلا بعد الموافقة على الخروج.
+            </p>
+            <div id="exit-approval-controls" class="hidden space-y-3 bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-right">
+                <label class="flex items-start gap-2.5 text-xs font-extrabold text-rose-900 cursor-pointer">
+                    <input type="checkbox" id="exit-approval-checkbox" onchange="toggleExitConfirmButton()"
+                        class="mt-1 w-4 h-4 accent-rose-600">
+                    <span>أوافق على الخروج من الامتحان وأتحمل مسؤولية أن لي محاولة واحدة فقط.</span>
+                </label>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" onclick="dismissStrictWarning()"
+                    class="flex-1 bg-emerald-600 text-white font-extrabold py-3 rounded-xl hover:bg-emerald-700 transition shadow text-sm">
+                    البقاء واستكمال الامتحان
+                </button>
+                <button type="button" id="btn-confirm-exit" onclick="approveAndExitExam()" disabled
+                    class="hidden flex-1 bg-rose-600 disabled:opacity-40 text-white font-extrabold py-3 rounded-xl hover:bg-rose-700 transition shadow text-sm">
+                    الموافقة على الخروج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-coptic-navy text-slate-300 py-6 px-4 border-t-2 border-coptic-gold text-center">
+        <p class="text-coptic-gold font-bold text-base">كنيسة الشهيد العظيم مارمرقس الرسول ببني صامت</p>
+        <p class="text-xs text-slate-400">جميع الحقوق محفوظة © 2026 - مدرسة التسبيح</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://lbsesqswjizxhtimuzan.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_XdBm9Pdk2MFq8QCrWTXjqQ_Rel5TKDz';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const QUESTIONS_TABLE = '1st_exam_questions';
+        const SCHEDULE_TABLE = 'exam_schedule_settings';
+        const SCHEDULE_STORAGE_KEY = 'coptic_exam_window_schedule_by_class_v1';
+        const HYMNS_TERM1_GRADES = new Set(['1', '2', '5', '9']);
+        const EXAM_REPORT_EMAIL = 'amirlomaraie@gmail.com';
+
+        const DEFAULT_START_AT = new Date('2026-12-20T00:00:00+02:00');
+        let activeClassSchedule = {
+            classCode: '1',
+            className: '',
+            startAt: DEFAULT_START_AT,
+            endAt: null
+        };
+
+        function parseValidScheduleDate(val) {
+            if (!val) return null;
+            const d = new Date(val);
+            return Number.isNaN(d.getTime()) ? null : d;
+        }
+
+        function formatScheduleDateTime(dateObj) {
+            if (!dateObj) return '';
+            const datePart = dateObj.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+            const hours24 = dateObj.getHours();
+            const periodWord = hours24 < 12 ? 'صباحاً' : 'مساءً';
+            const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+            const minutesStr = String(dateObj.getMinutes()).padStart(2, '0');
+            return `${datePart} الساعة ${hours12}:${minutesStr} ${periodWord}`;
+        }
+
+        function readLocalScheduleForClass(classCode) {
+            try {
+                const raw = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                const entry = parsed?.[String(classCode)];
+                if (!entry) return null;
+                return {
+                    classCode: String(classCode),
+                    className: entry.className || '',
+                    startAt: parseValidScheduleDate(entry.startAt),
+                    endAt: parseValidScheduleDate(entry.endAt)
+                };
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function evaluateScheduleStatus(scheduleObj) {
+            const now = Date.now();
+            const startAt = scheduleObj?.startAt || null;
+            const endAt = scheduleObj?.endAt || null;
+            const classLabel = scheduleObj?.className ? `فصل "${scheduleObj.className}"` : 'هذا الفصل';
+
+            if (startAt && now < startAt.getTime()) {
+                return {
+                    isOpen: false,
+                    state: 'upcoming',
+                    badgeText: 'غير متاح الآن (لم يبدأ بعد)',
+                    summaryMessage: `الامتحان غير متاح حاليًا لطلاب ${classLabel}؛ يبدأ يوم ${formatScheduleDateTime(startAt)}.`
+                };
+            }
+
+            if (endAt && now > endAt.getTime()) {
+                return {
+                    isOpen: false,
+                    state: 'closed',
+                    badgeText: 'غير متاح الآن (انتهى الموعد)',
+                    summaryMessage: `الامتحان غير متاح حاليًا لطلاب ${classLabel}؛ انتهى موعده يوم ${formatScheduleDateTime(endAt)}.`
+                };
+            }
+
+            return {
+                isOpen: true,
+                state: 'open',
+                badgeText: 'متاح الآن',
+                summaryMessage: endAt
+                    ? `الامتحان متاح حاليًا لطلاب ${classLabel} ويستمر حتى يوم ${formatScheduleDateTime(endAt)}.`
+                    : `الامتحان متاح حاليًا لطلاب ${classLabel}.`
+            };
+        }
+
+        function shouldShowSubjectsAndGrades() {
+            if (studentData?.is_test_code) return true;
+            return evaluateScheduleStatus(activeClassSchedule).isOpen;
+        }
+
+        function updateStudentScheduleBox() {
+            const box = document.getElementById('student-class-schedule-box');
+            const titleEl = document.getElementById('schedule-class-title');
+            const badgeEl = document.getElementById('schedule-availability-badge');
+            const detailEl = document.getElementById('schedule-availability-detail');
+            const startEl = document.getElementById('schedule-start-display');
+            const endEl = document.getElementById('schedule-end-display');
+
+            if (!box || !titleEl || !badgeEl || !detailEl || !startEl || !endEl) return;
+
+            const classNameText = activeClassSchedule.className || studentData?.student_class || '-';
+            const status = evaluateScheduleStatus(activeClassSchedule);
+            const isTestAccount = Boolean(studentData?.is_test_code);
+
+            titleEl.textContent = classNameText;
+            startEl.textContent = activeClassSchedule.startAt
+                ? formatScheduleDateTime(activeClassSchedule.startAt)
+                : 'غير محدد';
+            endEl.textContent = activeClassSchedule.endAt
+                ? formatScheduleDateTime(activeClassSchedule.endAt)
+                : 'غير محدد (مفتوح بعد البداية)';
+
+            if (status.state === 'open') {
+                box.className = 'rounded-2xl p-5 border-2 bg-emerald-50/80 border-emerald-400 space-y-4 shadow-sm';
+                badgeEl.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold border bg-emerald-100 text-emerald-800 border-emerald-300';
+                badgeEl.textContent = status.badgeText;
+                detailEl.textContent = status.summaryMessage;
+            } else {
+                box.className = 'rounded-2xl p-5 border-2 bg-rose-50/80 border-rose-300 space-y-4 shadow-sm';
+                badgeEl.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold border bg-rose-100 text-rose-700 border-rose-300';
+                badgeEl.textContent = isTestAccount ? `${status.badgeText} — متاح لكود التجربة` : status.badgeText;
+                detailEl.textContent = isTestAccount
+                    ? `${status.summaryMessage} (مسموح لك بالدخول لأن كودك من أكواد التجربة).`
+                    : `${status.summaryMessage} المواد والدرجات مخفية لحين إتاحة الامتحان.`;
+            }
+        }
+
+        async function fetchClassScheduleFromSupabase(classCode, className) {
+            const codeKey = String(classCode || '1').trim();
+            const cleanClassName = String(className || '').trim();
+            const localEntry = readLocalScheduleForClass(codeKey);
+
+            let resolvedSchedule = localEntry || {
+                classCode: codeKey,
+                className: cleanClassName,
+                startAt: DEFAULT_START_AT,
+                endAt: null
+            };
+
+            try {
+                let { data, error } = await supabaseClient
+                    .from(SCHEDULE_TABLE)
+                    .select('*')
+                    .eq('id', codeKey)
+                    .maybeSingle();
+
+                if (!error && !data && cleanClassName) {
+                    const byName = await supabaseClient
+                        .from(SCHEDULE_TABLE)
+                        .select('*')
+                        .eq('class_name', cleanClassName)
+                        .maybeSingle();
+
+                    if (!byName.error && byName.data) {
+                        data = byName.data;
+                        error = null;
+                    }
+                }
+
+                if (error) {
+                    console.warn('fetchClassScheduleFromSupabase query error:', error.message);
+                } else if (data) {
+                    const dbStartAt = parseValidScheduleDate(data.start_at ?? data.exam_start_at);
+                    const dbEndAt = parseValidScheduleDate(data.end_at ?? data.exam_end_at);
+
+                    resolvedSchedule = {
+                        classCode: String(data.id ?? codeKey).trim(),
+                        className: data.class_name || cleanClassName || localEntry?.className || '',
+                        startAt: dbStartAt ?? localEntry?.startAt ?? DEFAULT_START_AT,
+                        endAt: dbEndAt ?? localEntry?.endAt ?? null
+                    };
+                }
+            } catch (err) {
+                console.warn('fetchClassScheduleFromSupabase unexpected error:', err);
+            }
+
+            activeClassSchedule = resolvedSchedule;
+            return evaluateScheduleStatus(activeClassSchedule);
+        }
+
+        function isPublicExamOpen() {
+            return evaluateScheduleStatus(activeClassSchedule).isOpen;
+        }
+
+        // أكواد استثنائية للتجربة لكل صف دراسي (00001 إلى 00009) مع كود تحقق من 1 إلى 9
+        const TEST_STUDENT_CODES = {
+            '00001': { student_code: '00001', student_name: 'طالب تجريبي (الأول الإبتدائي)', student_level: 'المرحلة الابتدائية', student_class: 'الأول الإبتدائي', class_code: '1', serial_in_class: '1', is_test_code: true },
+            '00002': { student_code: '00002', student_name: 'طالب تجريبي (الثاني الإبتدائي)', student_level: 'المرحلة الابتدائية', student_class: 'الثاني الإبتدائي', class_code: '2', serial_in_class: '2', is_test_code: true },
+            '00003': { student_code: '00003', student_name: 'طالب تجريبي (الثالث الإبتدائي)', student_level: 'المرحلة الابتدائية', student_class: 'الثالث الإبتدائي', class_code: '3', serial_in_class: '3', is_test_code: true },
+            '00004': { student_code: '00004', student_name: 'طالب تجريبي (الرابع الإبتدائي)', student_level: 'المرحلة الابتدائية', student_class: 'الرابع الإبتدائي', class_code: '4', serial_in_class: '4', is_test_code: true },
+            '00005': { student_code: '00005', student_name: 'طالب تجريبي (الخامس الإبتدائي)', student_level: 'المرحلة الابتدائية', student_class: 'الخامس الإبتدائي', class_code: '5', serial_in_class: '5', is_test_code: true },
+            '00006': { student_code: '00006', student_name: 'طالب تجريبي (السادس الإبتدائي)', student_level: 'المرحلة الابتدائية', student_class: 'السادس الإبتدائي', class_code: '6', serial_in_class: '6', is_test_code: true },
+            '00007': { student_code: '00007', student_name: 'طالب تجريبي (الأول الإعدادي)', student_level: 'المرحلة الإعدادية', student_class: 'الأول الإعدادي', class_code: '7', serial_in_class: '7', is_test_code: true },
+            '00008': { student_code: '00008', student_name: 'طالب تجريبي (الثاني الإعدادي)', student_level: 'المرحلة الإعدادية', student_class: 'الثاني الإعدادي', class_code: '8', serial_in_class: '8', is_test_code: true },
+            '00009': { student_code: '00009', student_name: 'طالب تجريبي (الثالث الإعدادي)', student_level: 'المرحلة الإعدادية', student_class: 'الثالث الإعدادي', class_code: '9', serial_in_class: '9', is_test_code: true }
+        };
+
+        const SUBJECT_CONFIG = {
+            bible: { label: 'الكتاب المُقدَّس', maxScore: 30 },
+            rituals: { label: 'الطَّقس الكنسي', maxScore: 40 },
+            hymns: { label: 'الألحان والتسبحة', maxScore: 40 },
+            behavior: { label: 'الحضور والسلوك', maxScore: null }
+        };
+
+        let studentData = null;
+        let selectedTerm = 1;
+        let selectedSubject = 'bible';
+        let bibleDone = false;
+        let ritualsDone = false;
+        let hymnsRecorded = false;
+        let behaviorRecorded = false;
+        let subjectScores = {
+            bible: null,
+            rituals: null,
+            hymns: null,
+            behavior: null
+        };
+        let unblockConfirmedReady = false;
+        let isLaunchingExam = false;
+        let activeQuestions = [];
+        let activeAnswers = [];
+        let currentQIdx = 0;
+        let isExamActive = false;
+        let isSubmittingExam = false;
+        let exitWarningsCount = 0;
+        let exitApprovedByUser = false;
+
+        function handleHomeNavigation(event) {
+            if (isExamActive) {
+                event.preventDefault();
+                openExitApprovalModal('تم الضغط على زر العودة إلى الصفحة الرئيسية أثناء جلسة الامتحان.');
+                return false;
+            }
+            return true;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function parseNumericScore(val) {
+            if (val === null || val === undefined || val === '') return null;
+            if (typeof val === 'boolean') return null;
+            const cleaned = String(val).trim();
+            if (!cleaned) return null;
+            const num = Number(cleaned);
+            return Number.isFinite(num) ? num : null;
+        }
+
+        function pickFirstScore(obj, keys = []) {
+            if (!obj || typeof obj !== 'object') return null;
+            for (const key of keys) {
+                if (Object.prototype.hasOwnProperty.call(obj, key)) {
+                    const parsed = parseNumericScore(obj[key]);
+                    if (parsed !== null) return parsed;
+                }
+            }
+            return null;
+        }
+
+        function resolveBehaviorScoreFromRow(res) {
+            if (!res || typeof res !== 'object') return null;
+            const combined = pickFirstScore(res, [
+                'behavior_score',
+                'attendance_behavior_score',
+                'conduct_score',
+                'behavior_grade',
+                'attendance_score'
+            ]);
+            if (combined !== null) return combined;
+
+            const att = parseNumericScore(res.attendance);
+            const beh = parseNumericScore(res.behavior);
+            if (att !== null || beh !== null) {
+                return (att || 0) + (beh || 0);
+            }
+            return null;
+        }
+
+        function resolveHymnsScoreFromRow(res) {
+            if (!res || typeof res !== 'object') return null;
+            const direct = pickFirstScore(res, [
+                'hymns_score',
+                'hymns_grade',
+                'melody_score',
+                'tunes_score'
+            ]);
+            if (direct !== null) return direct;
+
+            if (res.elective_subject === 'hymns') {
+                return pickFirstScore(res, ['elective_score', 'elective_grade']);
+            }
+            return null;
+        }
+
+        function hasAnyFlag(obj, keys = []) {
+            if (!obj || typeof obj !== 'object') return false;
+            return keys.some(k => Boolean(obj[k]));
+        }
+
+        function formatScoreDisplay(score, maxScore) {
+            const parsed = parseNumericScore(score);
+            if (parsed === null) return null;
+            const numericScore = Math.round(parsed * 100) / 100;
+            return maxScore ? `${numericScore} / ${maxScore}` : `${numericScore}`;
+        }
+
+        function showSubjectScoreBanner(subjectKey, fallbackMessage = '') {
+            const banner = document.getElementById('subject-score-banner');
+            const textEl = document.getElementById('subject-score-banner-text');
+            const cfg = SUBJECT_CONFIG[subjectKey] || { label: 'المادة', maxScore: null };
+            const formatted = formatScoreDisplay(subjectScores[subjectKey], cfg.maxScore);
+
+            if (formatted !== null) {
+                textEl.textContent = `درجتك في مادة ${cfg.label}: ${formatted}`;
+            } else if (fallbackMessage) {
+                textEl.textContent = fallbackMessage;
+            } else {
+                textEl.textContent = `مادة ${cfg.label}: لم يتم رصد درجة بعد.`;
+            }
+            banner.classList.remove('hidden');
+        }
+
+        function lockMobileHistoryTrap() {
+            if (!isExamActive) return;
+            try {
+                history.pushState({ examTrap: Date.now() }, '', window.location.href);
+            } catch (_) {}
+        }
+
+        function showStrictWarning(customTitle, customMsg, allowExitApproval = false) {
+            const titleEl = document.getElementById('strict-warning-title');
+            const msgEl = document.getElementById('strict-warning-msg');
+            const approvalBox = document.getElementById('exit-approval-controls');
+            const checkbox = document.getElementById('exit-approval-checkbox');
+            const confirmExitBtn = document.getElementById('btn-confirm-exit');
+
+            if (customTitle) titleEl.textContent = customTitle;
+            if (customMsg) msgEl.textContent = customMsg;
+
+            if (allowExitApproval) {
+                approvalBox.classList.remove('hidden');
+                confirmExitBtn.classList.remove('hidden');
+                checkbox.checked = false;
+                confirmExitBtn.disabled = true;
+            } else {
+                approvalBox.classList.add('hidden');
+                confirmExitBtn.classList.add('hidden');
+            }
+
+            const card = document.getElementById('exam-question-card');
+            if (card) card.classList.add('exam-protected-blur');
+            document.getElementById('strict-warning-modal').classList.remove('hidden');
+        }
+
+        function toggleExitConfirmButton() {
+            const checkbox = document.getElementById('exit-approval-checkbox');
+            const confirmExitBtn = document.getElementById('btn-confirm-exit');
+            confirmExitBtn.disabled = !checkbox.checked;
+        }
+
+        function dismissStrictWarning() {
+            document.getElementById('strict-warning-modal').classList.add('hidden');
+            const card = document.getElementById('exam-question-card');
+            if (card) card.classList.remove('exam-protected-blur');
+            lockMobileHistoryTrap();
+        }
+
+        function openExitApprovalModal(reasonText) {
+            if (!isExamActive) return;
+            exitWarningsCount += 1;
+            lockMobileHistoryTrap();
+            showStrictWarning(
+                `تحذير مشدد (${exitWarningsCount}) — ممنوع الخروج إلا بالموافقة!`,
+                `انتبه! ${reasonText} لك محاولة واحدة فقط في هذا الامتحان من الموبايل، والخروج من المتصفح أو الرجوع للخلف ممنوع إلا بعد تأكيد الموافقة على الخروج.`,
+                true
+            );
+        }
+
+        function approveAndExitExam() {
+            const checkbox = document.getElementById('exit-approval-checkbox');
+            if (!checkbox || !checkbox.checked) return;
+
+            exitApprovedByUser = true;
+            isExamActive = false;
+            isSubmittingExam = false;
+            document.getElementById('strict-warning-modal').classList.add('hidden');
+            const card = document.getElementById('exam-question-card');
+            if (card) card.classList.remove('exam-protected-blur');
+
+            activeQuestions = [];
+            activeAnswers = [];
+            currentQIdx = 0;
+
+            document.getElementById('section-exam').classList.add('hidden');
+            document.getElementById('section-profile').classList.remove('hidden');
+            renderStudentAndCards();
+        }
+
+        function recordExitAttempt(reasonText) {
+            if (!isExamActive) return;
+            exitWarningsCount += 1;
+            showStrictWarning(
+                `تحذير مشدد (${exitWarningsCount}) — محاولة واحدة فقط!`,
+                `انتبه! ${reasonText} نؤكد لك أن لك محاولة واحدة فقط لأداء الامتحان من الموبايل، وأي خروج أو تبديل للتطبيق يُسجّل في تقرير الامتحان وقد يعرّضك للحظر. لا يُسمح بالخروج إلا بعد الموافقة على الخروج.`,
+                true
+            );
+        }
+
+        function setupExamSecurityListeners() {
+            ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'selectstart'].forEach(evtName => {
+                document.addEventListener(evtName, (e) => {
+                    if (!isExamActive) return;
+                    const tag = e.target?.tagName?.toLowerCase();
+                    if (evtName === 'selectstart' && (tag === 'input' || tag === 'textarea')) return;
+                    e.preventDefault();
+                    if (evtName === 'copy' || evtName === 'cut' || evtName === 'paste') {
+                        showStrictWarning(
+                            'تم حظر النسخ واللصق!',
+                            'النسخ والقص واللصق غير مسموح به أثناء الامتحان. لك محاولة واحدة فقط؛ استمر في حل الأسئلة مباشرة.',
+                            false
+                        );
+                    }
+                }, true);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!isExamActive) return;
+                const key = String(e.key || '').toLowerCase();
+                const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+
+                if (
+                    key === 'printscreen' ||
+                    (isCtrlOrMeta && ['c', 'v', 'x', 'a', 's', 'u', 'p'].includes(key)) ||
+                    (isCtrlOrMeta && e.shiftKey && ['i', 'j', 'c', 's'].includes(key))
+                ) {
+                    e.preventDefault();
+                    showStrictWarning(
+                        'محاولة محظورة أثناء الامتحان!',
+                        'تم حظر محاولة النسخ أو اللصق أو تصوير الشاشة. تذكّر أن لك محاولة واحدة فقط في هذا الامتحان.',
+                        false
+                    );
+                }
+            }, true);
+
+            window.addEventListener('keyup', (e) => {
+                if (!isExamActive) return;
+                if (String(e.key || '').toLowerCase() === 'printscreen') {
+                    recordExitAttempt('تم رصد محاولة لالتقاط صورة للشاشة (Screenshot).');
+                }
+            });
+
+            window.addEventListener('popstate', () => {
+                if (!isExamActive) return;
+                openExitApprovalModal('تم الضغط على زر الرجوع في الموبايل أثناء الامتحان.');
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!isExamActive) return;
+                if (document.hidden) {
+                    recordExitAttempt('تم رصد الخروج من المتصفح أو تبديل التطبيق على الموبايل.');
+                }
+            });
+
+            window.addEventListener('pagehide', () => {
+                if (!isExamActive || exitApprovedByUser) return;
+                recordExitAttempt('تمت محاولة مغادرة صفحة الامتحان في المتصفح.');
+            });
+
+            window.addEventListener('blur', () => {
+                if (!isExamActive) return;
+                const card = document.getElementById('exam-question-card');
+                if (card) card.classList.add('exam-protected-blur');
+            });
+
+            window.addEventListener('focus', () => {
+                if (!isExamActive) return;
+                const card = document.getElementById('exam-question-card');
+                if (card && document.getElementById('strict-warning-modal').classList.contains('hidden')) {
+                    card.classList.remove('exam-protected-blur');
+                }
+            });
+
+            window.addEventListener('beforeunload', (e) => {
+                if (!isExamActive || exitApprovedByUser) return;
+                e.preventDefault();
+                e.returnValue = 'تحذير مشدد: لك محاولة واحدة فقط في الامتحان، ولا يُسمح بالخروج إلا بعد الموافقة على الخروج.';
+                return e.returnValue;
+            });
+        }
+
+        setupExamSecurityListeners();
+
+        function resolveGradeCode(student) {
+            const rawClass = String(student?.class_code ?? student?.student_class ?? student?.class_id ?? '').trim();
+            const rawLevel = String(student?.student_level ?? '').trim();
+            const combined = `${rawClass} ${rawLevel}`.replace(/\s+/g, ' ');
+
+            if (['1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(rawClass)) {
+                return rawClass;
+            }
+            if (combined.includes('الأول الإبتدائي') || combined.includes('أول ابتدائي') || combined.includes('الأول الابتدائي')) return '1';
+            if (combined.includes('الثاني الإبتدائي') || combined.includes('ثاني ابتدائي') || combined.includes('الثاني الابتدائي')) return '2';
+            if (combined.includes('الثالث الإبتدائي') || combined.includes('ثالث ابتدائي') || combined.includes('الثالث الابتدائي')) return '3';
+            if (combined.includes('الرابع الإبتدائي') || combined.includes('رابع ابتدائي') || combined.includes('الرابع الابتدائي')) return '4';
+            if (combined.includes('الخامس الإبتدائي') || combined.includes('خامس ابتدائي') || combined.includes('الخامس الابتدائي')) return '5';
+            if (combined.includes('السادس الإبتدائي') || combined.includes('سادس ابتدائي') || combined.includes('السادس الابتدائي')) return '6';
+            if (combined.includes('الأول الإعدادي') || combined.includes('أول إعدادي')) return '7';
+            if (combined.includes('الثاني الإعدادي') || combined.includes('ثاني إعدادي')) return '8';
+            if (combined.includes('الثالث الإعدادي') || combined.includes('ثالث إعدادي')) return '9';
+
+            return rawClass || '1';
+        }
+
+        function getElectiveSubjectForGradeAndTerm(term, gradeCode) {
+            const isTerm1Hymns = HYMNS_TERM1_GRADES.has(gradeCode);
+            if (term === 1) {
+                return isTerm1Hymns ? 'hymns' : 'rituals';
+            }
+            return isTerm1Hymns ? 'rituals' : 'hymns';
+        }
+
+        function isSubjectDone(subject) {
+            if (subject === 'bible') return bibleDone;
+            if (subject === 'rituals') return ritualsDone;
+            return false;
+        }
+
+        function setSubjectDoneState(subject, value) {
+            if (subject === 'bible') bibleDone = value;
+            if (subject === 'rituals') ritualsDone = value;
+        }
+
+        async function fetchQuestionsFromUploader(subject, term, gradeCode) {
+            const maxScore = SUBJECT_CONFIG[subject]?.maxScore || 30;
+
+            let { data, error } = await supabaseClient
+                .from(QUESTIONS_TABLE)
+                .select('*')
+                .eq('subject', subject)
+                .eq('term', term)
+                .eq('class_code', gradeCode)
+                .order('created_at', { ascending: true });
+
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                const fallback = await supabaseClient
+                    .from(QUESTIONS_TABLE)
+                    .select('*')
+                    .eq('subject', subject)
+                    .eq('term', term)
+                    .eq('class_code', 'ALL')
+                    .order('created_at', { ascending: true });
+
+                if (!fallback.error && fallback.data && fallback.data.length > 0) {
+                    data = fallback.data;
+                }
+            }
+
+            const rows = data || [];
+            const defaultPerQ = rows.length > 0
+                ? Math.round((maxScore / rows.length) * 100) / 100
+                : 0;
+
+            const shuffledRows = shuffleArray(rows);
+            return shuffledRows.map(row => {
+                const rawOptions = Array.isArray(row.options) ? row.options : [];
+                return {
+                    q: row.question_text,
+                    options: shuffleArray(rawOptions),
+                    correct: row.correct_answer,
+                    points: (row.points !== null && row.points !== undefined && !isNaN(parseFloat(row.points)))
+                        ? parseFloat(row.points)
+                        : defaultPerQ
+                };
+            });
+        }
+
+        async function fetchStudentInfo() {
+            const errBox = document.getElementById('lookup-error');
+            errBox.classList.add('hidden');
+
+            const code = document.getElementById('student-code-input').value.trim();
+            const term = parseInt(document.getElementById('term-select').value, 10);
+
+            if (!code) {
+                errBox.textContent = 'من فضلك اكتب كود الطالب أولًا.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            const testStudent = TEST_STUDENT_CODES[code] || null;
+            const btnLookup = document.getElementById('btn-lookup');
+            btnLookup.disabled = true;
+
+            try {
+                let student = testStudent;
+
+                if (!student) {
+                    const { data: dbStudent, error } = await supabaseClient
+                        .from('students')
+                        .select('*')
+                        .eq('student_code', code)
+                        .single();
+
+                    if (error || !dbStudent) {
+                        errBox.textContent = 'لم يتم العثور على طالب بهذا الكود.';
+                        errBox.classList.remove('hidden');
+                        return;
+                    }
+                    student = dbStudent;
+                }
+
+                studentData = student;
+                selectedTerm = term;
+
+                const gradeCode = resolveGradeCode(student);
+                const scheduleStatus = await fetchClassScheduleFromSupabase(gradeCode, student.student_class || '');
+
+                const testBanner = document.getElementById('test-code-banner');
+                const testBannerText = document.getElementById('test-code-banner-text');
+                const serialHint = document.getElementById('serial-verify-hint');
+
+                if (student.is_test_code) {
+                    testBannerText.textContent =
+                        `هذا كود استثنائي للتجربة (${student.student_code}) الخاص بـ "${student.student_class}" — يُطبَّق عليه نظام الامتحان الكامل (محاولة واحدة لكل مادة + رصد الدرجة).`;
+                    testBanner.classList.remove('hidden');
+                    serialHint.textContent = 'أدخل كود التحقق للتجربة';
+                } else {
+                    testBanner.classList.add('hidden');
+                    serialHint.textContent = 'أدخل الرقم السري';
+                }
+
+                if (student.is_test_code || scheduleStatus.isOpen) {
+                    const { data: res, error: resError } = await supabaseClient
+                        .from('exam_results')
+                        .select('*')
+                        .eq('student_code', code)
+                        .eq('term', term)
+                        .maybeSingle();
+
+                    if (resError) {
+                        console.warn('exam_results query warning:', resError.message);
+                    }
+
+                    const localBibleDone = localStorage.getItem(`bible_done_${code}_${term}`) === '1';
+                    const localRitualsDone = localStorage.getItem(`rituals_done_${code}_${term}`) === '1';
+                    const localBibleScore = parseNumericScore(localStorage.getItem(`bible_score_${code}_${term}`));
+                    const localRitualsScore = parseNumericScore(localStorage.getItem(`rituals_score_${code}_${term}`));
+
+                    const resolvedBibleScore = pickFirstScore(res, ['bible_score', 'bible_grade']) ?? localBibleScore;
+
+                    const resolvedRitualsScore =
+                        pickFirstScore(res, ['rituals_score', 'rituals_grade']) ??
+                        (res?.elective_subject === 'rituals' ? pickFirstScore(res, ['elective_score', 'elective_grade']) : null) ??
+                        localRitualsScore;
+
+                    const resolvedHymnsScore = resolveHymnsScoreFromRow(res);
+                    const resolvedBehaviorScore = resolveBehaviorScoreFromRow(res);
+
+                    subjectScores = {
+                        bible: resolvedBibleScore,
+                        rituals: resolvedRitualsScore,
+                        hymns: resolvedHymnsScore,
+                        behavior: resolvedBehaviorScore
+                    };
+
+                    bibleDone = Boolean(localBibleDone || resolvedBibleScore !== null);
+                    ritualsDone = Boolean(localRitualsDone || resolvedRitualsScore !== null);
+                    hymnsRecorded = Boolean(
+                        resolvedHymnsScore !== null ||
+                        hasAnyFlag(res, ['hymns_entered', 'hymns_recorded', 'hymns_done'])
+                    );
+                    behaviorRecorded = Boolean(
+                        resolvedBehaviorScore !== null ||
+                        hasAnyFlag(res, ['behavior_entered', 'behavior_recorded', 'attendance_entered'])
+                    );
+                } else {
+                    bibleDone = false;
+                    ritualsDone = false;
+                    hymnsRecorded = false;
+                    behaviorRecorded = false;
+                    subjectScores = { bible: null, rituals: null, hymns: null, behavior: null };
+                }
+
+                document.getElementById('subject-score-banner').classList.add('hidden');
+                renderStudentAndCards();
+                document.getElementById('section-lookup').classList.add('hidden');
+                document.getElementById('section-profile').classList.remove('hidden');
+            } finally {
+                btnLookup.disabled = false;
+            }
+        }
+
+        function createExternalCardWrapper({ title, icon, isDone, doneMessage, onClick }) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex flex-col gap-2';
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `subject-card w-full text-right p-5 rounded-2xl border-2 flex items-center gap-3 cursor-pointer ${
+                isDone ? 'bg-emerald-50/70 border-emerald-400' : 'bg-white border-coptic-navy/30'
+            }`;
+            card.innerHTML = `
+                <div class="w-11 h-11 rounded-xl ${isDone ? 'bg-emerald-700 text-white' : 'bg-coptic-navy text-coptic-gold'} flex items-center justify-center text-lg border border-coptic-gold/40 flex-shrink-0">
+                    <i class="fa-solid ${icon}"></i>
+                </div>
+                <div class="font-extrabold text-base text-coptic-navy">${title}</div>
+            `;
+            card.onclick = onClick;
+            wrapper.appendChild(card);
+
+            if (isDone && doneMessage) {
+                const badge = document.createElement('div');
+                badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold text-center shadow-xs';
+                badge.innerHTML = `<i class="fa-solid fa-circle-check ml-1"></i><span>${doneMessage}</span>`;
+                wrapper.appendChild(badge);
+            }
+
+            return wrapper;
+        }
+
+        function openElectronicSubjectVerify(subjectKey) {
+            if (!shouldShowSubjectsAndGrades()) {
+                renderStudentAndCards();
+                return;
+            }
+
+            selectedSubject = subjectKey;
+            unblockConfirmedReady = false;
+            document.getElementById('manual-info-box').classList.add('hidden');
+
+            if (isSubjectDone(subjectKey)) {
+                showSubjectScoreBanner(subjectKey, `لقد أديت امتحان ${SUBJECT_CONFIG[subjectKey].label}.`);
+            } else {
+                document.getElementById('subject-score-banner').classList.add('hidden');
+            }
+
+            document.getElementById('selected-subject-title').textContent = SUBJECT_CONFIG[subjectKey].label;
+            document.getElementById('serial-verify-input').value = '';
+            document.getElementById('serial-error').classList.add('hidden');
+            document.getElementById('unblock-ready-note').classList.add('hidden');
+            document.getElementById('serial-verify-box').classList.remove('hidden');
+            handleSerialInputChange();
+        }
+
+        function renderStudentAndCards() {
+            document.getElementById('info-name').textContent = studentData.student_name || '-';
+            document.getElementById('info-code').textContent = studentData.student_code || '-';
+            document.getElementById('info-level').textContent = studentData.student_level || '-';
+            document.getElementById('info-class').textContent = studentData.student_class || '-';
+            updateStudentScheduleBox();
+
+            const canShowSubjects = shouldShowSubjectsAndGrades();
+            const subjectsWrapper = document.getElementById('subjects-and-grades-wrapper');
+            const subtitleEl = document.getElementById('profile-subtitle');
+            const grid = document.getElementById('three-cards-grid');
+
+            if (!canShowSubjects) {
+                subjectsWrapper.classList.add('hidden');
+                document.getElementById('subject-score-banner').classList.add('hidden');
+                document.getElementById('serial-verify-box').classList.add('hidden');
+                document.getElementById('manual-info-box').classList.add('hidden');
+                grid.innerHTML = '';
+                subtitleEl.textContent = 'الامتحان غير متاح حاليًا لهذا الفصل؛ المواد والدرجات مخفية لحين بدء موعد الامتحان.';
+                return;
+            }
+
+            subjectsWrapper.classList.remove('hidden');
+            subtitleEl.textContent = 'اختر كارت المادة للدخول أو عرض درجتك في المواد التي امتحنتها';
+
+            const gradeCode = resolveGradeCode(studentData);
+            const electiveSubject = getElectiveSubjectForGradeAndTerm(selectedTerm, gradeCode);
+
+            grid.innerHTML = '';
+
+            const bibleFormatted = formatScoreDisplay(subjectScores.bible, SUBJECT_CONFIG.bible.maxScore);
+            const bibleItem = createExternalCardWrapper({
+                title: 'الكتاب المُقدَّس',
+                icon: 'fa-bible',
+                isDone: bibleDone,
+                doneMessage: bibleFormatted ? `درجتك: ${bibleFormatted}` : 'لقد أديت الامتحان',
+                onClick: () => openElectronicSubjectVerify('bible')
+            });
+
+            const ritualsFormatted = formatScoreDisplay(subjectScores.rituals, SUBJECT_CONFIG.rituals.maxScore);
+            const hymnsFormatted = formatScoreDisplay(subjectScores.hymns, SUBJECT_CONFIG.hymns.maxScore);
+
+            const electiveItem = electiveSubject === 'rituals'
+                ? createExternalCardWrapper({
+                    title: 'الطَّقس الكنسي',
+                    icon: 'fa-cross',
+                    isDone: ritualsDone,
+                    doneMessage: ritualsFormatted ? `درجتك: ${ritualsFormatted}` : 'لقد أديت الامتحان',
+                    onClick: () => openElectronicSubjectVerify('rituals')
+                })
+                : createExternalCardWrapper({
+                    title: 'الألحان والتسبحة',
+                    icon: 'fa-music',
+                    isDone: hymnsRecorded || hymnsFormatted !== null,
+                    doneMessage: hymnsFormatted ? `درجتك: ${hymnsFormatted}` : 'لقد أديت الامتحان',
+                    onClick: () => {
+                        document.getElementById('serial-verify-box').classList.add('hidden');
+                        document.getElementById('manual-info-box').classList.add('hidden');
+                        if (hymnsFormatted !== null || hymnsRecorded) {
+                            showSubjectScoreBanner('hymns', 'الألحان والتسبحة: لقد أديت الامتحان.');
+                        } else {
+                            document.getElementById('subject-score-banner').classList.add('hidden');
+                            const box = document.getElementById('manual-info-box');
+                            document.getElementById('manual-info-text').textContent = 'الألحان والتسبحة: لم يتم رصد النتيجة بعد.';
+                            box.classList.remove('hidden');
+                        }
+                    }
+                });
+
+            const behaviorFormatted = formatScoreDisplay(subjectScores.behavior, SUBJECT_CONFIG.behavior.maxScore);
+            const behaviorItem = createExternalCardWrapper({
+                title: 'الحضور والسلوك',
+                icon: 'fa-user-check',
+                isDone: behaviorRecorded || behaviorFormatted !== null,
+                doneMessage: behaviorFormatted ? `درجتك: ${behaviorFormatted}` : 'تم رصد درجات الحضور والسلوك',
+                onClick: () => {
+                    document.getElementById('serial-verify-box').classList.add('hidden');
+                    document.getElementById('manual-info-box').classList.add('hidden');
+                    if (behaviorFormatted !== null || behaviorRecorded) {
+                        showSubjectScoreBanner('behavior', 'تم رصد درجات الحضور والسلوك.');
+                    } else {
+                        document.getElementById('subject-score-banner').classList.add('hidden');
+                        const box = document.getElementById('manual-info-box');
+                        document.getElementById('manual-info-text').textContent = 'الحضور والسلوك: لم يتم رصد الدرجات بعد.';
+                        box.classList.remove('hidden');
+                    }
+                }
+            });
+
+            grid.appendChild(bibleItem);
+            grid.appendChild(electiveItem);
+            grid.appendChild(behaviorItem);
+        }
+
+        function handleSerialInputChange() {
+            const raw = document.getElementById('serial-verify-input').value.trim();
+            const expectedCode = String(studentData?.student_code ?? '').trim();
+            const unblockCode = `${expectedCode}a`;
+            const isUnblockCode = expectedCode !== '' && raw.toLowerCase() === unblockCode.toLowerCase();
+
+            document.getElementById('serial-error').classList.add('hidden');
+
+            if (isUnblockCode) {
+                document.getElementById('btn-normal-verify').classList.add('hidden');
+                if (unblockConfirmedReady) {
+                    document.getElementById('btn-show-unblock').classList.add('hidden');
+                    document.getElementById('btn-start-after-unblock').classList.remove('hidden');
+                    document.getElementById('unblock-ready-note').classList.remove('hidden');
+                } else {
+                    document.getElementById('btn-show-unblock').classList.remove('hidden');
+                    document.getElementById('btn-start-after-unblock').classList.add('hidden');
+                    document.getElementById('unblock-ready-note').classList.add('hidden');
+                }
+            } else {
+                unblockConfirmedReady = false;
+                document.getElementById('btn-show-unblock').classList.add('hidden');
+                document.getElementById('btn-start-after-unblock').classList.add('hidden');
+                document.getElementById('unblock-ready-note').classList.add('hidden');
+                document.getElementById('btn-normal-verify').classList.remove('hidden');
+            }
+        }
+
+        function openUnblockAlert() {
+            const subjLabel = SUBJECT_CONFIG[selectedSubject]?.label || 'الامتحان';
+            document.getElementById('unblock-modal-msg').textContent =
+                `هل تريد فك الحظر عن الطالب "${studentData.student_name}" لإعادة امتحان ${subjLabel}؟`;
+            document.getElementById('unblock-modal').classList.remove('hidden');
+        }
+
+        function closeVerifyBox() {
+            if (isLaunchingExam) return;
+            unblockConfirmedReady = false;
+            document.getElementById('serial-verify-box').classList.add('hidden');
+        }
+
+        async function confirmSerialAndStart() {
+            if (isLaunchingExam) return;
+            const raw = document.getElementById('serial-verify-input').value.trim();
+            const errEl = document.getElementById('serial-error');
+            errEl.classList.add('hidden');
+
+            const gradeCode = resolveGradeCode(studentData);
+            const scheduleStatus = await fetchClassScheduleFromSupabase(gradeCode, studentData.student_class || '');
+            renderStudentAndCards();
+
+            if (!studentData?.is_test_code && !scheduleStatus.isOpen) {
+                return;
+            }
+
+            const expectedSerial = String(studentData.serial_in_class).trim();
+
+            if (raw !== expectedSerial) {
+                errEl.textContent = 'الرقم السري غير صحيح.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (isSubjectDone(selectedSubject)) {
+                const formatted = formatScoreDisplay(subjectScores[selectedSubject], SUBJECT_CONFIG[selectedSubject]?.maxScore);
+                errEl.textContent = formatted
+                    ? `لقد أديت الامتحان بالفعل ودرجتك هي (${formatted})، وليس لك أي محاولات أخرى.`
+                    : 'لقد أديت الامتحان بالفعل، وليس لك أي محاولات أخرى.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            await launchSubjectExam(selectedSubject, 'normal');
+        }
+
+        async function confirmUnblockYes() {
+            document.getElementById('unblock-modal').classList.add('hidden');
+            setSubjectDoneState(selectedSubject, false);
+            subjectScores[selectedSubject] = null;
+            unblockConfirmedReady = true;
+            localStorage.removeItem(`${selectedSubject}_done_${studentData.student_code}_${selectedTerm}`);
+            localStorage.removeItem(`${selectedSubject}_score_${studentData.student_code}_${selectedTerm}`);
+
+            const resetPayload = {
+                student_code: studentData.student_code,
+                term: selectedTerm,
+                is_submitted: false
+            };
+            if (selectedSubject === 'bible') {
+                resetPayload.bible_score = null;
+            } else if (selectedSubject === 'rituals') {
+                resetPayload.rituals_score = null;
+                resetPayload.elective_score = null;
+            }
+
+            await supabaseClient
+                .from('exam_results')
+                .upsert(resetPayload, { onConflict: 'student_code,term' });
+
+            document.getElementById('subject-score-banner').classList.add('hidden');
+            renderStudentAndCards();
+            document.getElementById('serial-verify-box').classList.remove('hidden');
+            handleSerialInputChange();
+        }
+
+        function confirmUnblockNo() {
+            document.getElementById('unblock-modal').classList.add('hidden');
+        }
+
+        async function startExamFromReadyButton() {
+            if (!unblockConfirmedReady || isLaunchingExam) return;
+            await launchSubjectExam(selectedSubject, 'unblock');
+        }
+
+        async function launchSubjectExam(subjectKey, triggerMode = 'normal') {
+            if (isLaunchingExam) return;
+            isLaunchingExam = true;
+
+            const errEl = document.getElementById('serial-error');
+            errEl.classList.add('hidden');
+
+            const normalBtn = document.getElementById('btn-normal-verify');
+            const unblockStartBtn = document.getElementById('btn-start-after-unblock');
+            const showUnblockBtn = document.getElementById('btn-show-unblock');
+            const serialInput = document.getElementById('serial-verify-input');
+
+            const prevNormalHtml = normalBtn.innerHTML;
+            const prevUnblockStartHtml = unblockStartBtn.innerHTML;
+
+            normalBtn.disabled = true;
+            unblockStartBtn.disabled = true;
+            showUnblockBtn.disabled = true;
+            serialInput.disabled = true;
+
+            const loadingHtml = '<i class="fa-solid fa-spinner fa-spin ml-1"></i> جاري تحميل الأسئلة...';
+            if (triggerMode === 'unblock') {
+                unblockStartBtn.innerHTML = loadingHtml;
+            } else {
+                normalBtn.innerHTML = loadingHtml;
+            }
+
+            try {
+                const gradeCode = resolveGradeCode(studentData);
+                const loadedQuestions = await fetchQuestionsFromUploader(subjectKey, selectedTerm, gradeCode);
+
+                if (!loadedQuestions || loadedQuestions.length === 0) {
+                    errEl.textContent = 'لا توجد أسئلة مرفوعة في أبلودر الأسئلة (1st_exam_questions) لهذا الصف والتيرم.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                await supabaseClient
+                    .from('exam_results')
+                    .upsert({
+                        student_code: studentData.student_code,
+                        term: selectedTerm,
+                        attendance_verified: true,
+                        verified_at: new Date().toISOString()
+                    }, { onConflict: 'student_code,term' });
+
+                unblockConfirmedReady = false;
+                selectedSubject = subjectKey;
+                activeQuestions = loadedQuestions;
+                activeAnswers = new Array(activeQuestions.length).fill(null);
+                currentQIdx = 0;
+                exitWarningsCount = 0;
+                exitApprovedByUser = false;
+                isSubmittingExam = false;
+                isExamActive = true;
+                lockMobileHistoryTrap();
+
+                document.getElementById('submit-error-banner').classList.add('hidden');
+                document.getElementById('exam-subject-badge').textContent = SUBJECT_CONFIG[subjectKey].label;
+                document.getElementById('section-profile').classList.add('hidden');
+                document.getElementById('section-exam').classList.remove('hidden');
+                document.getElementById('exam-student-header').textContent =
+                    `الطالب: ${studentData.student_name} | الفصل: ${studentData.student_class || ''}`;
+                document.getElementById('q-total').textContent = activeQuestions.length;
+
+                renderQuestion();
+            } catch (err) {
+                console.error('Launch exam error:', err);
+                errEl.textContent = err?.message || 'تعذر تحميل الأسئلة، يرجى المحاولة مرة أخرى.';
+                errEl.classList.remove('hidden');
+            } finally {
+                isLaunchingExam = false;
+                normalBtn.disabled = false;
+                unblockStartBtn.disabled = false;
+                showUnblockBtn.disabled = false;
+                serialInput.disabled = false;
+                normalBtn.innerHTML = prevNormalHtml;
+                unblockStartBtn.innerHTML = prevUnblockStartHtml;
+            }
+        }
+
+        function renderQuestion() {
+            const q = activeQuestions[currentQIdx];
+            document.getElementById('q-current').textContent = currentQIdx + 1;
+            document.getElementById('q-text').textContent = q.q;
+            document.getElementById('q-required-error').classList.add('hidden');
+
+            const box = document.getElementById('q-options');
+            box.innerHTML = '';
+
+            const letters = ['أ', 'ب', 'جـ', 'د', 'هـ', 'و'];
+            q.options.forEach((opt, idx) => {
+                const picked = activeAnswers[currentQIdx] === opt;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-right flex items-center gap-3 p-4 rounded-xl border-2 font-bold text-sm md:text-base cursor-pointer transition ${
+                    picked ? 'border-coptic-gold bg-amber-100 text-coptic-navy' : 'bg-slate-800 border-slate-700 text-slate-100 hover:border-coptic-gold'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-coptic-navy text-coptic-gold border border-coptic-gold/50 flex items-center justify-center text-xs font-extrabold flex-shrink-0">${letters[idx] || (idx + 1)}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => {
+                    activeAnswers[currentQIdx] = opt;
+                    document.getElementById('q-required-error').classList.add('hidden');
+                    renderQuestion();
+                };
+                box.appendChild(btn);
+            });
+
+            document.getElementById('btn-prev-q').disabled = currentQIdx === 0 || isSubmittingExam;
+            const nextBtn = document.getElementById('btn-next-q');
+            nextBtn.disabled = isSubmittingExam;
+            nextBtn.innerHTML = currentQIdx === activeQuestions.length - 1
+                ? 'تسليم الإجابة <i class="fa-solid fa-check mr-1"></i>'
+                : 'التالي <i class="fa-solid fa-arrow-left mr-1"></i>';
+        }
+
+        function prevQ() {
+            if (isSubmittingExam) return;
+            if (currentQIdx > 0) {
+                currentQIdx--;
+                renderQuestion();
+            }
+        }
+
+        function buildDetailedExamReport(score, maxScore) {
+            const subjectLabel = SUBJECT_CONFIG[selectedSubject]?.label || selectedSubject;
+            const termLabel = selectedTerm === 1 ? 'التيرم الأول' : 'التيرم الثاني';
+            const details = activeQuestions.map((q, idx) => {
+                const studentAnswer = String(activeAnswers[idx] ?? 'لم يُجب').trim();
+                const correctAnswer = String(q.correct ?? '').trim();
+                const isCorrect = studentAnswer === correctAnswer;
+                return {
+                    questionNumber: idx + 1,
+                    questionText: q.q,
+                    studentAnswer,
+                    correctAnswer,
+                    isCorrect,
+                    statusLabel: isCorrect ? 'صحيحة' : 'خاطئة',
+                    points: Number(q.points || 0)
+                };
+            });
+
+            const lines = [
+                `تقرير نتيجة امتحان: ${subjectLabel}`,
+                `الطالب: ${studentData.student_name} (${studentData.student_code})`,
+                `الفصل / المستوى: ${studentData.student_class || '-'} - ${studentData.student_level || '-'}`,
+                `التيرم: ${termLabel}`,
+                `الدرجة: ${score} / ${maxScore}`,
+                `عدد محاولات الخروج/تبديل النافذة: ${exitWarningsCount}`,
+                `----------------------------------------`,
+                ...details.map(item =>
+                    `السؤال ${item.questionNumber}: ${item.questionText}\n` +
+                    `إجابة الطالب: ${item.studentAnswer} (${item.statusLabel})\n` +
+                    `التصحيح (الإجابة الصحيحة): ${item.correctAnswer}`
+                )
+            ];
+
+            return {
+                subjectLabel,
+                termLabel,
+                score,
+                maxScore,
+                exitWarningsCount,
+                details,
+                plainTextReport: lines.join('\n\n')
+            };
+        }
+
+        function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            return fetch(url, { ...options, signal: controller.signal })
+                .finally(() => clearTimeout(timer));
+        }
+
+        async function sendExamReportToEmail(reportPayload) {
+            const subjectTitle = `نتيجة امتحان ${reportPayload.subjectLabel} - الطالب: ${studentData.student_name} (${reportPayload.score}/${reportPayload.maxScore})`;
+
+            const edgePromise = supabaseClient.functions.invoke('send-email', {
+                body: {
+                    to: EXAM_REPORT_EMAIL,
+                    recipient_email: EXAM_REPORT_EMAIL,
+                    from_name: studentData.student_name,
+                    subject: subjectTitle,
+                    message: reportPayload.plainTextReport,
+                    report: reportPayload
+                }
+            }).then(({ error }) => !error).catch(() => false);
+
+            const formSubmitPromise = fetchWithTimeout(
+                `https://formsubmit.co/ajax/${encodeURIComponent(EXAM_REPORT_EMAIL)}`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        _subject: subjectTitle,
+                        _template: 'box',
+                        student_name: studentData.student_name,
+                        student_code: studentData.student_code,
+                        subject: reportPayload.subjectLabel,
+                        term: reportPayload.termLabel,
+                        score: `${reportPayload.score} / ${reportPayload.maxScore}`,
+                        exit_warnings: reportPayload.exitWarningsCount,
+                        detailed_report: reportPayload.plainTextReport
+                    })
+                },
+                4500
+            ).then(res => res.ok).catch(() => false);
+
+            const results = await Promise.allSettled([edgePromise, formSubmitPromise]);
+            const sent = results.some(r => r.status === 'fulfilled' && r.value === true);
+
+            try {
+                localStorage.setItem(
+                    `exam_report_${studentData.student_code}_${selectedSubject}_${selectedTerm}`,
+                    JSON.stringify({ sentAt: new Date().toISOString(), sent, ...reportPayload })
+                );
+            } catch (_) {}
+
+            return sent;
+        }
+
+        async function nextOrSubmitQ() {
+            if (isSubmittingExam) return;
+
+            if (!activeAnswers[currentQIdx]) {
+                document.getElementById('q-required-error').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('q-required-error').classList.add('hidden');
+            document.getElementById('submit-error-banner').classList.add('hidden');
+
+            if (currentQIdx < activeQuestions.length - 1) {
+                currentQIdx++;
+                renderQuestion();
+                return;
+            }
+
+            isSubmittingExam = true;
+            const submitBtn = document.getElementById('btn-next-q');
+            const prevBtn = document.getElementById('btn-prev-q');
+            submitBtn.disabled = true;
+            if (prevBtn) prevBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin ml-1"></i> جاري تسليم الإجابة...';
+
+            try {
+                const maxScore = SUBJECT_CONFIG[selectedSubject]?.maxScore || 30;
+                let score = 0;
+                let correctCount = 0;
+
+                activeQuestions.forEach((q, idx) => {
+                    const isCorrect = String(activeAnswers[idx] || '').trim() === String(q.correct || '').trim();
+                    if (isCorrect) {
+                        correctCount += 1;
+                        score += Number(q.points || 0);
+                    }
+                });
+
+                score = Math.min(maxScore, Math.round(score * 100) / 100);
+
+                const upsertPayload = {
+                    student_code: studentData.student_code,
+                    term: selectedTerm,
+                    attendance_verified: true,
+                    is_submitted: true,
+                    submitted_at: new Date().toISOString()
+                };
+
+                if (selectedSubject === 'bible') {
+                    upsertPayload.bible_score = score;
+                } else if (selectedSubject === 'rituals') {
+                    upsertPayload.rituals_score = score;
+                    upsertPayload.elective_subject = 'rituals';
+                    upsertPayload.elective_score = score;
+                }
+
+                const { error: saveError } = await supabaseClient
+                    .from('exam_results')
+                    .upsert(upsertPayload, { onConflict: 'student_code,term' });
+
+                if (saveError) {
+                    throw new Error(`تعذر حفظ النتيجة في قاعدة البيانات: ${saveError.message}`);
+                }
+
+                const reportPayload = buildDetailedExamReport(score, maxScore);
+                const emailSent = await sendExamReportToEmail(reportPayload);
+
+                exitApprovedByUser = true;
+                isExamActive = false;
+                document.getElementById('strict-warning-modal').classList.add('hidden');
+                const card = document.getElementById('exam-question-card');
+                if (card) card.classList.remove('exam-protected-blur');
+
+                setSubjectDoneState(selectedSubject, true);
+                subjectScores[selectedSubject] = score;
+                localStorage.setItem(`${selectedSubject}_done_${studentData.student_code}_${selectedTerm}`, '1');
+                localStorage.setItem(`${selectedSubject}_score_${studentData.student_code}_${selectedTerm}`, String(score));
+
+                document.getElementById('submitted-subject-label').textContent =
+                    `المادة: ${SUBJECT_CONFIG[selectedSubject]?.label || selectedSubject} — ${selectedTerm === 1 ? 'التيرم الأول' : 'التيرم الثاني'}`;
+                document.getElementById('submitted-score-value').textContent = `${score} / ${maxScore}`;
+                document.getElementById('submitted-score-summary').textContent =
+                    `عدد الأسئلة الصحيحة: ${correctCount} من ${activeQuestions.length}`;
+
+                const statusEl = document.getElementById('email-dispatch-status');
+                statusEl.textContent = emailSent
+                    ? `تم إرسال تقرير الدرجة والأسئلة وإجاباتك والتصحيح إلى البريد الإلكتروني: ${EXAM_REPORT_EMAIL}`
+                    : `تم حفظ نتيجتك وتجهيز التقرير الكامل للإرسال إلى البريد الإلكتروني: ${EXAM_REPORT_EMAIL}`;
+
+                document.getElementById('section-exam').classList.add('hidden');
+                document.getElementById('section-submitted').classList.remove('hidden');
+            } catch (err) {
+                console.error('Submit exam error:', err);
+                const errBanner = document.getElementById('submit-error-banner');
+                errBanner.textContent = err?.message || 'حدث خطأ أثناء تسليم الإجابة، يرجى المحاولة مرة أخرى.';
+                errBanner.classList.remove('hidden');
+                submitBtn.disabled = false;
+                if (prevBtn) prevBtn.disabled = currentQIdx === 0;
+                submitBtn.innerHTML = 'تسليم الإجابة <i class="fa-solid fa-check mr-1"></i>';
+            } finally {
+                isSubmittingExam = false;
+            }
+        }
+
+        function backToProfile() {
+            closeVerifyBox();
+            document.getElementById('subject-score-banner').classList.add('hidden');
+            renderStudentAndCards();
+            document.getElementById('section-submitted').classList.add('hidden');
+            document.getElementById('section-profile').classList.remove('hidden');
+        }
+
+        function resetAll() {
+            if (isExamActive) {
+                openExitApprovalModal('تمت محاولة العودة للاستعلام بكود آخر أثناء الامتحان.');
+                return;
+            }
+            if (isLaunchingExam) return;
+            exitApprovedByUser = false;
+            exitWarningsCount = 0;
+            isSubmittingExam = false;
+            studentData = null;
+            bibleDone = false;
+            ritualsDone = false;
+            hymnsRecorded = false;
+            behaviorRecorded = false;
+            subjectScores = { bible: null, rituals: null, hymns: null, behavior: null };
+            unblockConfirmedReady = false;
+            document.getElementById('student-code-input').value = '';
+            document.getElementById('lookup-error').classList.add('hidden');
+            document.getElementById('test-code-banner').classList.add('hidden');
+            document.getElementById('manual-info-box').classList.add('hidden');
+            document.getElementById('subject-score-banner').classList.add('hidden');
+            closeVerifyBox();
+            document.getElementById('section-profile').classList.add('hidden');
+            document.getElementById('section-exam').classList.add('hidden');
+            document.getElementById('section-submitted').classList.add('hidden');
+            document.getElementById('section-lookup').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
