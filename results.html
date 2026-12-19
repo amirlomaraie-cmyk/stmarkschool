@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استعلام نتائج الطلاب - مدرسة التسبيح</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coptic: {
+                            gold: '#D4AF37',
+                            darkGold: '#AA7C11',
+                            navy: '#0F172A',
+                            burgundy: '#800020',
+                            cream: '#FBF9F5'
+                        }
+                    },
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #FBF9F5; text-align: center; }
+        .print-only-header { display: none; }
+        .fail-circle-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 9999px;
+            border: 2px solid #f43f5e;
+            color: #e11d48;
+            font-weight: 700;
+            background-color: #fff1f2;
+            line-height: 1;
+            box-sizing: border-box;
+        }
+        @media (min-width: 640px) {
+            .fail-circle-badge {
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+        }
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background-color: #ffffff !important;
+                font-family: "Cairo", "Tahoma", "Arial", sans-serif !important;
+                font-synthesis: none;
+                text-rendering: optimizeLegibility;
+            }
+            header, footer, .no-print, .screen-only-header { display: none !important; }
+            .print-only-header { display: block !important; }
+            main { padding-top: 12px !important; padding-bottom: 12px !important; }
+            main > div {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            #result-display-box {
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+            /* إبقاء بطاقات الملخص السفلي جنب بعضها أثناء الطباعة */
+            #result-content > div.bg-coptic-navy {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                justify-content: space-between !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+                background-color: #f8fafc !important;
+                color: #0f172a !important;
+                border: 1.5px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+            #result-content > div.bg-coptic-navy > div {
+                flex: 1 1 0% !important;
+                width: auto !important;
+                min-width: 0 !important;
+                background-color: #ffffff !important;
+                border-color: #94a3b8 !important;
+            }
+            #result-content > div.bg-coptic-navy span {
+                color: #0f172a !important;
+            }
+            #result-content thead tr {
+                background-color: #e2e8f0 !important;
+                color: #0f172a !important;
+            }
+            .fail-circle-badge {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 38px !important;
+                height: 38px !important;
+                padding: 0 !important;
+                margin: 0 auto !important;
+                line-height: 1 !important;
+                text-align: center !important;
+                vertical-align: middle !important;
+            }
+        }
+    </style>
+    <!-- ربط ملفات بيانات السنوات المستقلة -->
+    <script src="results-2021-2022.js"></script>
+    <script src="results-2022-2023.js"></script>
+    <script src="results-2023-2024.js"></script>
+    <script src="results-2024-2025.js"></script>
+    <script src="results-2025-2026.js"></script>
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-coptic-cream text-slate-800 font-cairo antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-coptic-navy text-white shadow-xl sticky top-0 z-50 border-b-2 border-coptic-gold py-3 sm:py-4 px-3.5 sm:px-6 flex justify-between items-center gap-2">
+        <h1 class="text-sm sm:text-xl font-extrabold text-coptic-gold leading-snug text-right">
+            مدرسة التسبيح <span class="hidden sm:inline">-</span><span class="block sm:inline text-xs sm:text-xl font-bold sm:font-extrabold text-amber-100 sm:text-coptic-gold">نظام نتائج الطلاب</span>
+        </h1>
+        <a href="index.html" class="bg-coptic-gold text-coptic-navy font-bold px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm hover:bg-amber-400 transition flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0">
+            <i class="fa-solid fa-house text-xs sm:text-sm"></i>
+            <span>الموقع الرئيسي</span>
+        </a>
+    </header>
+
+    <!-- Main Results Section -->
+    <main class="flex-grow max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-12 w-full text-right">
+        <div class="bg-white p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200 space-y-6 sm:space-y-8">
+            <div class="text-center screen-only-header">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-coptic-navy text-coptic-gold rounded-2xl flex items-center justify-center mx-auto mb-3 sm:mb-4 text-2xl sm:text-3xl shadow-md border border-coptic-gold/30">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-bold text-coptic-navy mb-1.5 sm:mb-2">استعلام نتائج الطلاب</h3>
+                <p class="text-xs sm:text-base text-slate-600">اختر العام الدراسي وأدخل كود الطالب أو اسمه لعرض النتيجة</p>
+            </div>
+
+            <!-- نموذج البحث -->
+            <form onsubmit="event.preventDefault(); searchStudentResult();" class="bg-slate-50 border border-slate-200 p-4 sm:p-6 md:p-8 rounded-2xl space-y-4 sm:space-y-6 no-print">
+                <div>
+                    <label class="block font-bold text-slate-700 text-sm sm:text-base mb-1.5 sm:mb-2">اختر العام الدراسي:</label>
+                    <select id="result-year" class="w-full p-3 sm:p-3.5 bg-white border border-slate-300 rounded-xl text-sm sm:text-base font-semibold text-slate-700 focus:outline-none focus:border-coptic-navy">
+                        <option value="2026-2027-term1" selected>الفصل الدراسي الأوَّل 2026 - 2027م</option>
+                        <option value="2025-2026">نتيجة العام الدراسي 2025-2026م</option>
+                        <option value="2024-2025">نتيجة العام الدراسي 2024-2025م</option>
+                        <option value="2023-2024">نتيجة العام الدراسي 2023-2024م</option>
+                        <option value="2022-2023">نتيجة العام الدراسي 2022-2023م</option>
+                        <option value="2021-2022">نتيجة العام الدراسي 2021-2022م</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 text-sm sm:text-base mb-1.5 sm:mb-2">بحث برقم كود الطالب أو اسم الطالب:</label>
+                    <input type="text" id="student-query" placeholder="كود الطالب أو الاسم" class="w-full p-3 sm:p-3.5 bg-white border border-slate-300 rounded-xl text-sm sm:text-base font-semibold text-slate-700 focus:outline-none focus:border-coptic-navy">
+                </div>
+
+                <button type="submit" class="w-full bg-coptic-navy text-coptic-gold font-bold py-3.5 sm:py-4 rounded-xl hover:bg-slate-800 transition shadow-md border border-coptic-gold/40 flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>عرض النتيجة</span>
+                </button>
+            </form>
+
+            <!-- صندوق عرض النتيجة -->
+            <div id="result-display-box" class="hidden bg-sky-50 border border-sky-200 p-3.5 sm:p-6 md:p-8 rounded-2xl text-right space-y-5 sm:space-y-6">
+                <div class="print-only-header text-center border-b-2 border-coptic-gold pb-4 mb-4 space-y-1">
+                    <div class="text-3xl md:text-4xl font-extrabold text-coptic-darkGold tracking-wide">مدرسة التسبيح</div>
+                    <h2 id="print-result-title" class="text-xl md:text-2xl font-extrabold text-coptic-navy">نتيجة الفصل الدراسي الأول 2026-2027م</h2>
+                </div>
+
+                <div id="result-content" class="space-y-5 sm:space-y-6">
+                    <!-- بيانات النتيجة والجدول -->
+                </div>
+
+                <!-- أزرار الإجراءات أسفل النتيجة -->
+                <div id="result-actions-bar" class="hidden pt-4 border-t border-sky-200/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 no-print">
+                    <button type="button" id="btn-save-image" onclick="downloadResultImage()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2.5 cursor-pointer text-sm sm:text-base">
+                        <span class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-file-image text-sm"></i>
+                        </span>
+                        <span>حفظ النتيجة</span>
+                    </button>
+                    <button type="button" onclick="shareResult()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2.5 cursor-pointer text-sm sm:text-base">
+                        <span class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-share-nodes text-sm"></i>
+                        </span>
+                        <span>مشاركة النتيجة</span>
+                    </button>
+                    <button type="button" onclick="printResult()" class="bg-coptic-navy hover:bg-slate-800 text-coptic-gold font-bold py-3 px-4 rounded-xl border border-coptic-gold/40 transition shadow-sm flex items-center justify-center gap-2.5 cursor-pointer text-sm sm:text-base">
+                        <span class="w-7 h-7 rounded-lg bg-coptic-gold/15 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-print text-sm"></i>
+                        </span>
+                        <span>طباعة النتيجة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-coptic-navy text-slate-200 py-5 sm:py-6 px-4 border-t-2 border-coptic-gold text-center">
+        <p class="text-xs text-slate-400">كنيسة الشهيد العظيم مارمرقس الرسول ببني صامت © 2026 - مدرسة التسبيح</p>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = 'https://lbsesqswjizxhtimuzan.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_XdBm9Pdk2MFq8QCrWTXjqQ_Rel5TKDz';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const HYMNS_TERM1_CLASSES = new Set(['1', '2', '5', '9']);
+        const RITUALS_TERM1_CLASSES = new Set(['3', '4', '6', '7', '8']);
+
+        function resolveTerm1SubjectType(student) {
+            const rawCode = String(student?.class_code ?? '').trim();
+            if (HYMNS_TERM1_CLASSES.has(rawCode)) return 'hymns';
+            if (RITUALS_TERM1_CLASSES.has(rawCode)) return 'rituals';
+
+            const normClass = String(student?.student_class || '')
+                .replace(/[أإآا]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const isPrep = normClass.includes('اعدادي');
+            const isPrimary = normClass.includes('ابتدائي');
+
+            if (isPrep) {
+                if (normClass.includes('الثالث') || normClass.includes('3')) return 'hymns';
+                if (normClass.includes('الاول') || normClass.includes('الثاني') || normClass.includes('1') || normClass.includes('2')) return 'rituals';
+            }
+            if (isPrimary) {
+                if (normClass.includes('الاول') || normClass.includes('الثاني') || normClass.includes('الخامس') || ['1', '2', '5'].some(n => normClass.includes(n))) return 'hymns';
+                if (normClass.includes('الثالث') || normClass.includes('الرابع') || normClass.includes('السادس') || ['3', '4', '6'].some(n => normClass.includes(n))) return 'rituals';
+            }
+            return 'rituals';
+        }
+
+        let lastRenderedResultMeta = null;
+        let lastStructuredResultData = null;
+
+        function getCardTitleForYear(selectedYear, yearLabel) {
+            const cleanedLabel = String(yearLabel || '').trim();
+            if (selectedYear === '2026-2027-term1') {
+                return cleanedLabel ? `نتيجة ${cleanedLabel.replace(/^الفصل الدراسي\s*/u, 'الفصل الدراسي ')}` : 'نتيجة الفصل الدراسي الأول 2026-2027م';
+            }
+            if (cleanedLabel) {
+                return /^نتيجة/u.test(cleanedLabel) ? cleanedLabel : `نتيجة العام الدراسي ${cleanedLabel}`;
+            }
+            return `نتيجة العام الدراسي ${selectedYear}م`;
+        }
+
+        function setPrintTitle(titleText) {
+            const printTitleEl = document.getElementById('print-result-title');
+            if (printTitleEl && titleText) {
+                printTitleEl.textContent = titleText;
+            }
+        }
+
+        function parseQueryWithAdminFlag(rawQuery) {
+            const trimmed = String(rawQuery || '').trim();
+            if (!trimmed) return { cleanQuery: '', isAdmin: false };
+
+            const hasTrailingA = /a$/i.test(trimmed);
+            const cleanQuery = hasTrailingA ? trimmed.slice(0, -1).trim().toLowerCase() : trimmed.toLowerCase();
+            return {
+                cleanQuery,
+                isAdmin: hasTrailingA && cleanQuery.length > 0
+            };
+        }
+
+        function formatLevelValue(levelVal) {
+            if (levelVal === null || levelVal === undefined) return '-';
+            const str = String(levelVal).trim();
+            if (!str) return '-';
+            const cleaned = str.replace(/^المستو[ىي]\s*/u, '').trim();
+            return cleaned || '-';
+        }
+
+        function setResultActionsVisible(visible) {
+            const bar = document.getElementById('result-actions-bar');
+            if (!bar) return;
+            if (visible) {
+                bar.classList.remove('hidden');
+            } else {
+                bar.classList.add('hidden');
+                lastRenderedResultMeta = null;
+                lastStructuredResultData = null;
+            }
+        }
+
+        function buildResultSummaryText() {
+            const data = lastStructuredResultData;
+            if (!data) {
+                const contentEl = document.getElementById('result-content');
+                return contentEl ? contentEl.innerText.replace(/\s+/g, ' ').trim() : '';
+            }
+
+            const lines = [
+                'مدرسة التسبيح',
+                data.title || 'نتيجة الطالب(ة)',
+                `اسم الطالب(ة): ${data.studentName}`,
+                `كود الطالب(ة): ${data.studentCode}`,
+                `الصف الدراسي: ${data.studentClass}`,
+                `المستوى: ${data.studentLevel}`,
+                '--- الدرجات ---'
+            ];
+
+            data.subjects.forEach(s => {
+                lines.push(`${s.name}: ${s.score} / ${s.max}`);
+            });
+
+            lines.push(`المجموع الكلي: ${data.total} / ${data.totalMax}`);
+            lines.push('--- الملخص ---');
+            data.summaryCards.forEach(card => {
+                lines.push(`${card.label}: ${card.value}`);
+            });
+
+            return lines.join('\n');
+        }
+
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        async function renderResultCardCanvas(data) {
+            if (document.fonts && document.fonts.ready) {
+                try {
+                    await document.fonts.ready;
+                } catch (_) {}
+            }
+
+            const width = 1080;
+            const subjectsCount = data.subjects.length;
+            const rowHeight = 76;
+            const tableHeaderHeight = 64;
+            const totalRowHeight = 72;
+            const tableHeight = tableHeaderHeight + (subjectsCount * rowHeight) + totalRowHeight;
+            const height = 435 + tableHeight + 215;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            const pad = 32;
+            drawRoundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 32);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            ctx.font = '800 46px Cairo, Tahoma, Arial, sans-serif';
+            ctx.fillStyle = '#AA7C11';
+            ctx.fillText('مدرسة التسبيح', width / 2, 102);
+
+            ctx.font = '800 32px Cairo, Tahoma, Arial, sans-serif';
+            ctx.fillStyle = '#0F172A';
+            ctx.fillText(data.title || 'نتيجة الطالب(ة)', width / 2, 158);
+
+            ctx.beginPath();
+            ctx.moveTo(90, 200);
+            ctx.lineTo(width - 90, 200);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#D4AF37';
+            ctx.stroke();
+
+            const infoX = 72;
+            const infoY = 226;
+            const infoW = width - 144;
+            const infoH = 128;
+            drawRoundRect(ctx, infoX, infoY, infoW, infoH, 22);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+
+            const rightColX = infoX + infoW - 36;
+            const leftColX = infoX + infoW * 0.46;
+            const row1Y = infoY + 42;
+            const row2Y = infoY + 88;
+
+            function drawInfoField(label, value, x, y, valueWeight = '800') {
+                ctx.textAlign = 'right';
+                ctx.font = '700 21px Cairo, Tahoma, Arial, sans-serif';
+                ctx.fillStyle = '#475569';
+                ctx.fillText(label + ' ', x, y);
+                const labelWidth = ctx.measureText(label + ' ').width;
+
+                ctx.font = `${valueWeight} 23px Cairo, Tahoma, Arial, sans-serif`;
+                ctx.fillStyle = '#0F172A';
+                ctx.fillText(String(value || '-'), x - labelWidth, y);
+            }
+
+            drawInfoField('اسم الطالب(ة):', data.studentName, rightColX, row1Y, '800');
+            drawInfoField('كود الطالب(ة):', data.studentCode, leftColX, row1Y, '800');
+            drawInfoField('الصف الدراسي:', data.studentClass, rightColX, row2Y, '800');
+            drawInfoField('المستوى:', data.studentLevel, leftColX, row2Y, '800');
+
+            const tableX = 72;
+            const tableY = 384;
+            const tableW = width - 144;
+
+            drawRoundRect(ctx, tableX, tableY, tableW, tableHeight, 22);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+
+            ctx.save();
+            drawRoundRect(ctx, tableX, tableY, tableW, tableHeaderHeight, 22);
+            ctx.clip();
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(tableX, tableY, tableW, tableHeaderHeight);
+            ctx.restore();
+
+            const colSubjectX = tableX + tableW - 36;
+            const colMaxX = tableX + tableW * 0.5;
+            const colScoreX = tableX + tableW * 0.17;
+
+            ctx.textBaseline = 'middle';
+            ctx.font = '700 22px Cairo, Tahoma, Arial, sans-serif';
+            ctx.fillStyle = '#0F172A';
+            ctx.textAlign = 'right';
+            ctx.fillText('المادة الدراسية', colSubjectX, tableY + tableHeaderHeight / 2);
+
+            ctx.textAlign = 'center';
+            ctx.fillText('الدرجة العظمى', colMaxX, tableY + tableHeaderHeight / 2);
+            ctx.fillText('الدرجة الحاصل عليها', colScoreX, tableY + tableHeaderHeight / 2);
+
+            data.subjects.forEach((subj, idx) => {
+                const yTop = tableY + tableHeaderHeight + idx * rowHeight;
+                const yMid = yTop + rowHeight / 2;
+
+                ctx.beginPath();
+                ctx.moveTo(tableX, yTop);
+                ctx.lineTo(tableX + tableW, yTop);
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.stroke();
+
+                ctx.textAlign = 'right';
+                ctx.font = '700 22px Cairo, Tahoma, Arial, sans-serif';
+                ctx.fillStyle = '#0F172A';
+                ctx.fillText(subj.name, colSubjectX, yMid);
+
+                ctx.textAlign = 'center';
+                ctx.font = '700 21px Cairo, Tahoma, Arial, sans-serif';
+                ctx.fillStyle = '#475569';
+                ctx.fillText(String(subj.max), colMaxX, yMid);
+
+                const numVal = parseFloat(subj.score);
+                const isFail = !subj.dashWhenZero && !isNaN(numVal) && numVal < (subj.max / 2);
+
+                if (isFail) {
+                    const radius = 25;
+                    ctx.beginPath();
+                    ctx.arc(colScoreX, yMid, radius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fff1f2';
+                    ctx.fill();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.stroke();
+
+                    ctx.font = '800 22px Cairo, Tahoma, Arial, sans-serif';
+                    ctx.fillStyle = '#e11d48';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(String(subj.score), colScoreX, yMid + 1);
+                } else {
+                    ctx.font = '800 23px Cairo, Tahoma, Arial, sans-serif';
+                    ctx.fillStyle = '#0F172A';
+                    ctx.fillText(String(subj.score), colScoreX, yMid);
+                }
+            });
+
+            const totalYTop = tableY + tableHeaderHeight + subjectsCount * rowHeight;
+            const totalYMid = totalYTop + totalRowHeight / 2;
+
+            ctx.save();
+            drawRoundRect(ctx, tableX, totalYTop, tableW, totalRowHeight, 22);
+            ctx.clip();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(tableX, totalYTop, tableW, totalRowHeight);
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.moveTo(tableX, totalYTop);
+            ctx.lineTo(tableX + tableW, totalYTop);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+
+            ctx.textAlign = 'right';
+            ctx.font = '800 23px Cairo, Tahoma, Arial, sans-serif';
+            ctx.fillStyle = '#0F172A';
+            ctx.fillText('المجموع الكلي', colSubjectX, totalYMid);
+
+            ctx.textAlign = 'center';
+            ctx.fillText(String(data.totalMax), colMaxX, totalYMid);
+
+            ctx.font = '800 25px Cairo, Tahoma, Arial, sans-serif';
+            ctx.fillStyle = '#0F172A';
+            ctx.fillText(String(data.total), colScoreX, totalYMid);
+
+            const summaryY = tableY + tableHeight + 28;
+            const summaryH = 144;
+            drawRoundRect(ctx, 72, summaryY, width - 144, summaryH, 24);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.stroke();
+
+            const cards = data.summaryCards;
+            const gap = 20;
+            const innerW = width - 144 - 44;
+            const cardW = (innerW - gap * (cards.length - 1)) / cards.length;
+            const cardH = 104;
+            const cardY = summaryY + (summaryH - cardH) / 2;
+
+            cards.forEach((card, idx) => {
+                const rtlIdx = cards.length - 1 - idx;
+                const cx = 72 + 22 + rtlIdx * (cardW + gap);
+                drawRoundRect(ctx, cx, cardY, cardW, cardH, 16);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#94a3b8';
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.font = '700 18px Cairo, Tahoma, Arial, sans-serif';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(card.label, cx + cardW / 2, cardY + 34);
+
+                ctx.font = '800 28px Cairo, Tahoma, Arial, sans-serif';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(String(card.value), cx + cardW / 2, cardY + 72);
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        async function downloadResultImage() {
+            if (!lastStructuredResultData) {
+                alert('تعذر إنشاء صورة النتيجة حالياً.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-image');
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>جاري حفظ الصورة...</span>`;
+            }
+
+            try {
+                const dataUrl = await renderResultCardCanvas(lastStructuredResultData);
+                const safeName = (lastStructuredResultData.studentCode || lastStructuredResultData.studentName || 'student-result')
+                    .toString()
+                    .trim()
+                    .replace(/[\\/:*?"<>|]/g, '_');
+
+                const link = document.createElement('a');
+                link.download = `نتيجة_${safeName}.png`;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (err) {
+                console.error(err);
+                alert('حدث خطأ أثناء حفظ النتيجة كصورة.');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        }
+
+        async function shareResult() {
+            const text = buildResultSummaryText();
+            if (!text) return;
+
+            const shareTitle = lastRenderedResultMeta?.studentName
+                ? `نتيجة الطالب(ة) ${lastRenderedResultMeta.studentName} - مدرسة التسبيح`
+                : `مدرسة التسبيح - ${lastStructuredResultData?.title || 'نتيجة الطالب(ة)'}`;
+
+            const shareUrl = window.location.href && window.location.href.startsWith('http')
+                ? window.location.href
+                : undefined;
+
+            if (lastStructuredResultData && navigator.share && navigator.canShare) {
+                try {
+                    const dataUrl = await renderResultCardCanvas(lastStructuredResultData);
+                    const blob = await (await fetch(dataUrl)).blob();
+                    const safeName = (lastStructuredResultData.studentCode || lastStructuredResultData.studentName || 'student-result')
+                        .toString()
+                        .trim()
+                        .replace(/[\\/:*?"<>|]/g, '_');
+                    const file = new File([blob], `نتيجة_${safeName}.png`, { type: 'image/png' });
+
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: shareTitle,
+                            text: text,
+                            files: [file]
+                        });
+                        return;
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: shareTitle,
+                        text: text,
+                        ...(shareUrl ? { url: shareUrl } : {})
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch (_) {}
+            }
+
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function printResult() {
+            window.print();
+        }
+
+        function roundScore(num) {
+            return Math.round((num + Number.EPSILON) * 100) / 100;
+        }
+
+        function hasNonEmptyScore(val) {
+            if (val === null || val === undefined) return false;
+            const str = String(val).trim();
+            if (!str || str === '-' || str === '—') return false;
+            return !isNaN(parseFloat(str));
+        }
+
+        function parseDecimalOrNull(val) {
+            if (!hasNonEmptyScore(val)) return null;
+            const parsed = parseFloat(val);
+            return isNaN(parsed) ? null : roundScore(parsed);
+        }
+
+        function getTerm1Rating2026_2027(pct) {
+            if (pct >= 90) return 'إمتياز';
+            if (pct >= 80) return 'جيد جداً';
+            if (pct >= 70) return 'جيد';
+            if (pct >= 60) return 'مقبول';
+            return 'راسب';
+        }
+
+        function formatGrade(scoreStr, maxScore, highlightGold = false, dashWhenZero = false) {
+            if (dashWhenZero && (scoreStr === null || scoreStr === undefined || scoreStr === '-' || parseFloat(scoreStr) === 0)) {
+                return `<strong class="${highlightGold ? 'text-coptic-darkGold' : 'text-coptic-navy'} font-bold">-</strong>`;
+            }
+            const score = parseFloat(scoreStr);
+            if (isNaN(score)) return `<strong class="${highlightGold ? 'text-coptic-darkGold' : 'text-coptic-navy'} font-bold">${scoreStr}</strong>`;
+            const halfMax = maxScore / 2;
+            if (score < halfMax) {
+                return `<span class="fail-circle-badge shadow-sm">${roundScore(score)}</span>`;
+            }
+            return `<strong class="${highlightGold ? 'text-coptic-darkGold' : 'text-coptic-navy'} font-bold">${roundScore(score)}</strong>`;
+        }
+
+        function resolveElectiveScoreForRow(row, isHymnsClass) {
+            if (!row) return null;
+            if (hasNonEmptyScore(row.elective_score)) {
+                return parseDecimalOrNull(row.elective_score);
+            }
+            if (isHymnsClass) {
+                return parseDecimalOrNull(row.hymns_score);
+            }
+            return null;
+        }
+
+        function renderStudentInfoCard(name, code, grade, level) {
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-sky-100 shadow-sm text-right text-sm sm:text-base">
+                    <div class="leading-relaxed"><span class="text-slate-500">اسم الطالب(ة):</span> <strong class="text-coptic-navy text-base sm:text-lg">${name}</strong></div>
+                    <div class="leading-relaxed"><span class="text-slate-500">كود الطالب(ة):</span> <strong class="text-coptic-navy text-base sm:text-lg">${code}</strong></div>
+                    <div class="leading-relaxed"><span class="text-slate-500">الصف الدراسي:</span> <strong class="text-slate-800 font-bold">${grade || '-'}</strong></div>
+                    <div class="leading-relaxed"><span class="text-slate-500">المستوى:</span> <strong class="text-slate-800 font-bold">${level || '-'}</strong></div>
+                </div>
+            `;
+        }
+
+        function renderGradesTableHeader() {
+            return `
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm bg-white">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-coptic-navy text-white text-xs sm:text-base">
+                                <th class="py-3 px-3 sm:p-3.5 sm:pr-6 whitespace-nowrap">المادة الدراسية</th>
+                                <th class="py-3 px-2 sm:p-3.5 text-center w-20 sm:w-32 leading-tight">العظمى</th>
+                                <th class="py-3 px-2 sm:p-3.5 text-center w-24 sm:w-36 leading-tight">الدرجة</th>
+                            </tr>
+                        </thead>
+            `;
+        }
+
+        async function handleTerm1_2026_2027(query, isAdmin, box, content, yearLabel, cardTitle) {
+            setResultActionsVisible(false);
+            content.innerHTML = `<p class="text-center text-slate-600 font-bold py-4 text-sm sm:text-base">جاري التحقق من رصد درجات المواد الثلاث...</p>`;
+
+            const { data: students, error: sErr } = await supabaseClient
+                .from('students')
+                .select('student_code, student_name, student_level, student_class, class_code')
+                .or(`student_code.eq.${query},student_name.ilike.%${query}%`);
+
+            if (sErr || !students || students.length === 0) {
+                content.innerHTML = `<div class="text-center py-8 px-4 text-rose-600 font-bold bg-white rounded-2xl border border-rose-100 shadow-sm text-sm sm:text-base"><i class="fa-solid fa-triangle-exclamation mb-2 text-2xl sm:text-3xl block"></i>عذراً، لم يتم العثور على طالب(ة) بهذا الكود أو الاسم في الفصل الدراسي الأوَّل 2026 - 2027م. يرجى التأكد من صحة البيانات المدخلة.</div>`;
+                return;
+            }
+
+            const student = students.find(s => String(s.student_code).toLowerCase() === query) || students[0];
+            const levelText = formatLevelValue(student.student_level);
+
+            const { data: res } = await supabaseClient
+                .from('exam_results')
+                .select('bible_score, hymns_score, elective_subject, elective_score, behavior_score')
+                .eq('student_code', student.student_code)
+                .eq('term', 1)
+                .maybeSingle();
+
+            const isHymnsClass = resolveTerm1SubjectType(student) === 'hymns';
+            const electiveLabel = isHymnsClass ? 'الألحان والتسبحة' : 'الطقس الكنسي';
+
+            const bibleVal = parseDecimalOrNull(res?.bible_score);
+            const electiveVal = resolveElectiveScoreForRow(res, isHymnsClass);
+            const behaviorVal = parseDecimalOrNull(res?.behavior_score);
+
+            const otherSubjectsRecorded = (bibleVal !== null) && (bibleVal > 0)
+                && (electiveVal !== null) && (electiveVal > 0);
+            const behaviorRecorded = (behaviorVal !== null) && (behaviorVal > 0);
+            const allThreeRecorded = Boolean(res) && otherSubjectsRecorded && behaviorRecorded;
+            const isAttendanceBlocked = (behaviorVal !== null) && (behaviorVal <= 24);
+
+            // حجب الطلاب الذين حصلوا على 24 أو أقل في الحضور والسلوك (إلا في وضع المشرف a)
+            if (isAttendanceBlocked && !isAdmin) {
+                if (!otherSubjectsRecorded) {
+                    content.innerHTML = `
+                        <div class="bg-white border-2 border-coptic-gold/60 rounded-2xl p-6 sm:p-8 text-center shadow-sm space-y-3 sm:space-y-4">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 bg-amber-100 text-coptic-darkGold rounded-2xl flex items-center justify-center mx-auto text-2xl sm:text-3xl border border-coptic-gold/40">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                            <h4 class="text-lg sm:text-2xl font-extrabold text-coptic-navy">نتيجة الطالب(ة): ${student.student_name}</h4>
+                            <p class="text-slate-700 font-bold text-xs sm:text-base leading-relaxed max-w-xl mx-auto">
+                                النتيجة قيد الإعداد وستكون جاهزة للعرض على الموقع بعد اعتمادها من إدارة المدرسة.
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                content.innerHTML = `
+                    <div class="bg-white border-2 border-rose-400 rounded-2xl p-6 sm:p-8 text-center shadow-sm space-y-3 sm:space-y-4">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto text-2xl sm:text-3xl border border-rose-300">
+                            <i class="fa-solid fa-ban"></i>
+                        </div>
+                        <h4 class="text-lg sm:text-2xl font-extrabold text-rose-700">نتيجة الطالب(ة): ${student.student_name}</h4>
+                        <p class="text-slate-800 font-bold text-xs sm:text-base leading-relaxed max-w-xl mx-auto">
+                            تم حجب النتيجة لتجاوز الطالب عدد أيام الغياب المُقرَّرة(4 حصص)
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!allThreeRecorded && !isAdmin) {
+                content.innerHTML = `
+                    <div class="bg-white border-2 border-coptic-gold/60 rounded-2xl p-6 sm:p-8 text-center shadow-sm space-y-3 sm:space-y-4">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-amber-100 text-coptic-darkGold rounded-2xl flex items-center justify-center mx-auto text-2xl sm:text-3xl border border-coptic-gold/40">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </div>
+                        <h4 class="text-lg sm:text-2xl font-extrabold text-coptic-navy">نتيجة الطالب(ة): ${student.student_name}</h4>
+                        <p class="text-slate-700 font-bold text-xs sm:text-base leading-relaxed max-w-xl mx-auto">
+                            النتيجة قيد الإعداد وستكون جاهزة للعرض على الموقع بعد اعتمادها من إدارة المدرسة.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const displayBible = bibleVal ?? 0;
+            const displayElective = electiveVal ?? 0;
+            const displayBehavior = behaviorVal ?? 0;
+
+            const shownBible = displayBible === 0 ? '-' : displayBible;
+            const shownElective = displayElective === 0 ? '-' : displayElective;
+
+            const total = roundScore(displayBible + displayElective + displayBehavior);
+            const percentage = roundScore((total / 100) * 100);
+            const rating = getTerm1Rating2026_2027(percentage);
+
+            let rankText = '—';
+            if (student.class_code) {
+                const { data: classmates } = await supabaseClient
+                    .from('students')
+                    .select('student_code')
+                    .eq('class_code', student.class_code);
+
+                if (classmates && classmates.length > 0) {
+                    const uniqueCodes = Array.from(
+                        new Set(
+                            classmates
+                                .map(c => String(c.student_code || '').trim())
+                                .filter(Boolean)
+                        )
+                    );
+
+                    const { data: classResults } = await supabaseClient
+                        .from('exam_results')
+                        .select('student_code, bible_score, hymns_score, elective_score, behavior_score')
+                        .in('student_code', uniqueCodes)
+                        .eq('term', 1);
+
+                    const resultsByCode = new Map();
+                    (classResults || []).forEach(item => {
+                        const codeKey = String(item.student_code || '').trim();
+                        if (codeKey) resultsByCode.set(codeKey, item);
+                    });
+
+                    const totalsList = uniqueCodes.map(cCode => {
+                        const r = resultsByCode.get(cCode);
+                        if (!r) return 0;
+                        const b = parseDecimalOrNull(r.bible_score) ?? 0;
+                        const e = resolveElectiveScoreForRow(r, isHymnsClass) ?? 0;
+                        const bh = parseDecimalOrNull(r.behavior_score) ?? 0;
+                        return roundScore(b + e + bh);
+                    });
+
+                    const higherCount = totalsList.filter(t => roundScore(t) > roundScore(total)).length;
+                    const rank = higherCount + 1;
+                    rankText = `${rank} من ${uniqueCodes.length}`;
+                }
+            }
+
+            const statusBadge = !allThreeRecorded
+                ? `<span class="bg-amber-200/90 text-amber-950 px-2.5 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap">رصد غير مكتمل</span>`
+                : (isAttendanceBlocked
+                    ? `<span class="bg-rose-200/90 text-rose-900 px-2.5 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap">حضور ≤ 24</span>`
+                    : '');
+
+            const adminNoticeBanner = isAdmin
+                ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 no-print">
+                        <div class="flex items-center gap-1.5 leading-snug">
+                            <i class="fa-solid fa-user-shield text-coptic-darkGold shrink-0"></i>
+                            <span>وضع المشرف مفعل للكود (${student.student_code})</span>
+                        </div>
+                        ${statusBadge}
+                   </div>`
+                : '';
+
+            lastRenderedResultMeta = {
+                yearLabel,
+                studentName: student.student_name,
+                studentCode: student.student_code
+            };
+
+            lastStructuredResultData = {
+                title: cardTitle,
+                studentName: student.student_name,
+                studentCode: student.student_code,
+                studentClass: student.student_class || '-',
+                studentLevel: levelText,
+                highlightScore: true,
+                subjects: [
+                    { name: 'الكتاب المُقدَّس', max: 30, score: shownBible, dashWhenZero: true },
+                    { name: electiveLabel, max: 40, score: shownElective, dashWhenZero: true },
+                    { name: 'الحضور والسلوك', max: 30, score: displayBehavior, dashWhenZero: false }
+                ],
+                totalMax: 100,
+                total,
+                summaryCards: [
+                    { label: 'النسبة المئوية (100%)', value: `${percentage}%`, labelColor: '#bae6fd', valueColor: '#7dd3fc', borderColor: 'rgba(56, 189, 248, 0.45)' },
+                    { label: 'التقدير العام', value: rating, labelColor: '#fde68a', valueColor: '#D4AF37', borderColor: 'rgba(212, 175, 55, 0.55)' },
+                    { label: 'الترتيب على الفصل (حتى الآن)', value: rankText, labelColor: '#a7f3d0', valueColor: '#6ee7b7', borderColor: 'rgba(52, 211, 153, 0.45)' }
+                ]
+            };
+
+            content.innerHTML = `
+                ${adminNoticeBanner}
+
+                ${renderStudentInfoCard(student.student_name, student.student_code, student.student_class, levelText)}
+
+                ${renderGradesTableHeader()}
+                        <tbody class="divide-y divide-slate-100 text-slate-700 font-semibold text-xs sm:text-base">
+                            <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الكتاب المُقدَّس</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">30</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(shownBible, 30, true, true)}</td></tr>
+                            <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">${electiveLabel}</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">40</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(shownElective, 40, true, true)}</td></tr>
+                            <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الحضور والسلوك</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">30</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(displayBehavior, 30, true, false)}</td></tr>
+                            <tr class="bg-amber-50/70 font-bold"><td class="py-3 px-3 sm:p-3.5 sm:pr-6 text-coptic-navy">المجموع الكلي</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy">100</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-darkGold text-sm sm:text-lg">${total}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-coptic-navy text-white p-3.5 sm:p-5 rounded-2xl grid grid-cols-1 sm:grid-cols-3 items-center text-center gap-2.5 sm:gap-4 shadow-md" dir="rtl">
+                    <div class="bg-slate-800/70 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl border border-sky-400/40 w-full">
+                        <span class="text-xs text-sky-200 block mb-0.5 sm:mb-1">النسبة المئوية (100%)</span>
+                        <span class="text-lg sm:text-xl font-extrabold text-sky-300">${percentage}%</span>
+                    </div>
+                    <div class="bg-slate-800/70 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl border border-coptic-gold/50 w-full">
+                        <span class="text-xs text-amber-200 block mb-0.5 sm:mb-1">التقدير العام</span>
+                        <span class="text-lg sm:text-xl font-extrabold text-coptic-gold">${rating}</span>
+                    </div>
+                    <div class="bg-slate-800/70 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl border border-emerald-400/40 w-full">
+                        <span class="text-xs text-emerald-200 block mb-0.5 sm:mb-1">الترتيب على الفصل (حتى الآن)</span>
+                        <span class="text-lg sm:text-xl font-extrabold text-emerald-300">${rankText}</span>
+                    </div>
+                </div>
+            `;
+            setResultActionsVisible(true);
+        }
+
+        async function searchStudentResult() {
+            const yearSelect = document.getElementById('result-year');
+            const selectedYear = yearSelect.value;
+            const yearLabel = yearSelect.options[yearSelect.selectedIndex]?.text?.trim() || selectedYear;
+            const cardTitle = getCardTitleForYear(selectedYear, yearLabel);
+            setPrintTitle(cardTitle);
+
+            const rawInput = document.getElementById('student-query').value;
+            const { cleanQuery: query, isAdmin } = parseQueryWithAdminFlag(rawInput);
+            const box = document.getElementById('result-display-box');
+            const content = document.getElementById('result-content');
+
+            if (!query) {
+                alert('الرجاء إدخال كود الطالب أو اسم الطالب للبحث.');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            setResultActionsVisible(false);
+
+            if (selectedYear === "2026-2027-term1") {
+                await handleTerm1_2026_2027(query, isAdmin, box, content, yearLabel, cardTitle);
+                return;
+            }
+
+            let dataset = [];
+
+            if (selectedYear === "2021-2022") {
+                dataset = results2021_2022;
+            } else if (selectedYear === "2022-2023") {
+                dataset = results2022_2023;
+            } else if (selectedYear === "2023-2024") {
+                dataset = results2023_2024;
+            } else if (selectedYear === "2024-2025") {
+                dataset = results2024_2025;
+            } else if (selectedYear === "2025-2026") {
+                dataset = results2025_2026;
+            } else {
+                content.innerHTML = `<p class="text-center text-slate-600">جاري البحث عن نتيجة الطالب للعام الدراسي <span class="text-coptic-navy font-bold">${selectedYear}م</span>...<br><span class="text-xs text-amber-600 font-bold mt-2 block">سيتم إتاحة كشوفات هذه السنة قريباً.</span></p>`;
+                return;
+            }
+
+            const foundStudent = dataset.find(s => 
+                s.code.toLowerCase() === query || s.name.toLowerCase().includes(query)
+            );
+
+            if (foundStudent) {
+                const levelText = formatLevelValue(foundStudent.level);
+
+                lastRenderedResultMeta = {
+                    yearLabel,
+                    studentName: foundStudent.name,
+                    studentCode: foundStudent.code
+                };
+
+                if (selectedYear === "2021-2022") {
+                    lastStructuredResultData = {
+                        title: cardTitle,
+                        studentName: foundStudent.name,
+                        studentCode: foundStudent.code,
+                        studentClass: foundStudent.grade || '-',
+                        studentLevel: levelText,
+                        highlightScore: false,
+                        subjects: [
+                            { name: 'المحفوظات', max: 20, score: foundStudent.mahfouzatan },
+                            { name: 'الطقس الكنسي', max: 80, score: foundStudent.toqs },
+                            { name: 'الألحان والتسبحة', max: 80, score: foundStudent.alhan },
+                            { name: 'اللغة القبطية', max: 80, score: foundStudent.qebty },
+                            { name: 'الحضور والسلوك', max: 40, score: foundStudent.behavior }
+                        ],
+                        totalMax: 300,
+                        total: foundStudent.total,
+                        summaryCards: [
+                            { label: 'النسبة المئوية', value: foundStudent.percentage, labelColor: '#fde68a', valueColor: '#ffffff', borderColor: 'rgba(212, 175, 55, 0.35)' },
+                            { label: 'التقدير العام', value: foundStudent.rating, labelColor: '#fde68a', valueColor: '#D4AF37', borderColor: 'rgba(212, 175, 55, 0.35)' }
+                        ]
+                    };
+
+                    content.innerHTML = `
+                        ${renderStudentInfoCard(foundStudent.name, foundStudent.code, foundStudent.grade, levelText)}
+                        ${renderGradesTableHeader()}
+                                <tbody class="divide-y divide-slate-100 text-slate-700 font-semibold text-xs sm:text-base">
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">المحفوظات</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">20</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.mahfouzatan, 20)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الطقس الكنسي</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">80</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.toqs, 80)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الألحان والتسبحة</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">80</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.alhan, 80)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">اللغة القبطية</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">80</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.qebty, 80)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الحضور والسلوك</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">40</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.behavior, 40)}</td></tr>
+                                    <tr class="bg-amber-50/60 font-bold"><td class="py-3 px-3 sm:p-3.5 sm:pr-6 text-coptic-navy">المجموع الكلي</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy">300</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy text-sm sm:text-lg">${foundStudent.total}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="bg-coptic-navy text-white p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-center gap-3 sm:gap-4 shadow-md" dir="rtl">
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">النسبة المئوية</span><span class="text-lg sm:text-xl font-extrabold text-white">${foundStudent.percentage}</span></div>
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">التقدير العام</span><span class="text-lg sm:text-xl font-extrabold text-coptic-gold">${foundStudent.rating}</span></div>
+                        </div>
+                    `;
+                } else if (selectedYear === "2022-2023" || selectedYear === "2023-2024") {
+                    lastStructuredResultData = {
+                        title: cardTitle,
+                        studentName: foundStudent.name,
+                        studentCode: foundStudent.code,
+                        studentClass: foundStudent.grade || '-',
+                        studentLevel: levelText,
+                        highlightScore: false,
+                        subjects: [
+                            { name: 'الألحان', max: 25, score: foundStudent.alhan },
+                            { name: 'الكتاب المقدس', max: 25, score: foundStudent.mahfouzatan },
+                            { name: 'اللغة القبطية', max: 20, score: foundStudent.qebty },
+                            { name: 'الطقس الكنسي', max: 20, score: foundStudent.toqs },
+                            { name: 'الحضور والسلوك', max: 30, score: foundStudent.behavior }
+                        ],
+                        totalMax: '120 (-20)',
+                        total: foundStudent.total,
+                        summaryCards: [
+                            { label: 'النسبة المئوية (100%)', value: foundStudent.percentage, labelColor: '#fde68a', valueColor: '#ffffff', borderColor: 'rgba(212, 175, 55, 0.35)' },
+                            { label: 'التقدير العام', value: foundStudent.rating, labelColor: '#fde68a', valueColor: '#D4AF37', borderColor: 'rgba(212, 175, 55, 0.35)' }
+                        ]
+                    };
+
+                    content.innerHTML = `
+                        ${renderStudentInfoCard(foundStudent.name, foundStudent.code, foundStudent.grade, levelText)}
+                        ${renderGradesTableHeader()}
+                                <tbody class="divide-y divide-slate-100 text-slate-700 font-semibold text-xs sm:text-base">
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الألحان</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">25</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.alhan, 25)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الكتاب المقدس</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">25</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.mahfouzatan, 25)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">اللغة القبطية</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">20</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.qebty, 20)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الطقس الكنسي</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">20</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.toqs, 20)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الحضور والسلوك</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">30</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.behavior, 30)}</td></tr>
+                                    <tr class="bg-amber-50/60 font-bold"><td class="py-3 px-3 sm:p-3.5 sm:pr-6 text-coptic-navy">المجموع الكلي</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy">120 (-20)</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy text-sm sm:text-lg">${foundStudent.total}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="bg-coptic-navy text-white p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-center gap-3 sm:gap-4 shadow-md" dir="rtl">
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">النسبة المئوية (100%)</span><span class="text-lg sm:text-xl font-extrabold text-white">${foundStudent.percentage}</span></div>
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">التقدير العام</span><span class="text-lg sm:text-xl font-extrabold text-coptic-gold">${foundStudent.rating}</span></div>
+                        </div>
+                    `;
+                } else if (selectedYear === "2024-2025") {
+                    lastStructuredResultData = {
+                        title: cardTitle,
+                        studentName: foundStudent.name,
+                        studentCode: foundStudent.code,
+                        studentClass: foundStudent.grade || '-',
+                        studentLevel: levelText,
+                        highlightScore: false,
+                        subjects: [
+                            { name: 'الألحان', max: 50, score: foundStudent.alhan },
+                            { name: 'الكتاب المقدس', max: 50, score: foundStudent.mahfouzatan },
+                            { name: 'اللغة القبطية', max: 20, score: foundStudent.qebty },
+                            { name: 'الطقس الكنسي', max: 20, score: foundStudent.toqs },
+                            { name: 'الحضور والسلوك', max: 60, score: foundStudent.behavior }
+                        ],
+                        totalMax: 200,
+                        total: foundStudent.total,
+                        summaryCards: [
+                            { label: 'النسبة المئوية (100%)', value: `${foundStudent.percentage}%`, labelColor: '#fde68a', valueColor: '#ffffff', borderColor: 'rgba(212, 175, 55, 0.35)' },
+                            { label: 'التقدير العام', value: foundStudent.rating, labelColor: '#fde68a', valueColor: '#D4AF37', borderColor: 'rgba(212, 175, 55, 0.35)' }
+                        ]
+                    };
+
+                    content.innerHTML = `
+                        ${renderStudentInfoCard(foundStudent.name, foundStudent.code, foundStudent.grade, levelText)}
+                        ${renderGradesTableHeader()}
+                                <tbody class="divide-y divide-slate-100 text-slate-700 font-semibold text-xs sm:text-base">
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الألحان</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">50</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.alhan, 50)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الكتاب المقدس</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">50</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.mahfouzatan, 50)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">اللغة القبطية</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">20</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.qebty, 20)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الطقس الكنسي</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">20</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.toqs, 20)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الحضور والسلوك</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">60</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.behavior, 60)}</td></tr>
+                                    <tr class="bg-amber-50/60 font-bold"><td class="py-3 px-3 sm:p-3.5 sm:pr-6 text-coptic-navy">المجموع الكلي</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy">200</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy text-sm sm:text-lg">${foundStudent.total}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="bg-coptic-navy text-white p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-center gap-3 sm:gap-4 shadow-md" dir="rtl">
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">النسبة المئوية (100%)</span><span class="text-lg sm:text-xl font-extrabold text-white">${foundStudent.percentage}%</span></div>
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">التقدير العام</span><span class="text-lg sm:text-xl font-extrabold text-coptic-gold">${foundStudent.rating}</span></div>
+                        </div>
+                    `;
+                } else {
+                    const bonusFormatted = foundStudent.bonus.includes('(') ? foundStudent.bonus : '(' + foundStudent.bonus + ')';
+                    lastStructuredResultData = {
+                        title: cardTitle,
+                        studentName: foundStudent.name,
+                        studentCode: foundStudent.code,
+                        studentClass: foundStudent.grade || '-',
+                        studentLevel: levelText,
+                        highlightScore: false,
+                        subjects: [
+                            { name: 'الكتاب المقدس', max: 60, score: foundStudent.mahfouzatan },
+                            { name: 'الألحان', max: 40, score: foundStudent.alhan },
+                            { name: 'الطقس الكنسي', max: 40, score: foundStudent.toqs },
+                            { name: 'اللغة القبطية', max: 5, score: foundStudent.qebty },
+                            { name: 'الحضور والسلوك', max: 60, score: foundStudent.behavior },
+                            { name: 'الدرجات الإضافية', max: '(3)', score: bonusFormatted }
+                        ],
+                        totalMax: 200,
+                        total: foundStudent.total,
+                        summaryCards: [
+                            { label: 'النسبة المئوية (100%)', value: `${foundStudent.percentage}%`, labelColor: '#fde68a', valueColor: '#ffffff', borderColor: 'rgba(212, 175, 55, 0.35)' },
+                            { label: 'التقدير العام', value: foundStudent.rating, labelColor: '#fde68a', valueColor: '#D4AF37', borderColor: 'rgba(212, 175, 55, 0.35)' }
+                        ]
+                    };
+
+                    content.innerHTML = `
+                        ${renderStudentInfoCard(foundStudent.name, foundStudent.code, foundStudent.grade, levelText)}
+
+                        ${renderGradesTableHeader()}
+                                <tbody class="divide-y divide-slate-100 text-slate-700 font-semibold text-xs sm:text-base">
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الكتاب المقدس</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">60</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.mahfouzatan, 60)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الألحان</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">40</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.alhan, 40)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الطقس الكنسي</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">40</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.toqs, 40)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">اللغة القبطية</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">5</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.qebty, 5)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الحضور والسلوك</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">60</td><td class="py-3 px-2 sm:p-3.5 text-center">${formatGrade(foundStudent.behavior, 60)}</td></tr>
+                                    <tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 sm:p-3.5 sm:pr-6">الدرجات الإضافية</td><td class="py-3 px-2 sm:p-3.5 text-center text-slate-500">(3)</td><td class="py-3 px-2 sm:p-3.5 text-center"><strong class="text-coptic-navy font-bold">${bonusFormatted}</strong></td></tr>
+                                    <tr class="bg-amber-50/60 font-bold"><td class="py-3 px-3 sm:p-3.5 sm:pr-6 text-coptic-navy">المجموع الكلي</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy">200</td><td class="py-3 px-2 sm:p-3.5 text-center text-coptic-navy text-sm sm:text-lg">${foundStudent.total}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="bg-coptic-navy text-white p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-center text-center gap-3 sm:gap-4 shadow-md" dir="rtl">
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">النسبة المئوية (100%)</span><span class="text-lg sm:text-xl font-extrabold text-white">${foundStudent.percentage}%</span></div>
+                            <div class="bg-slate-800/60 px-5 sm:px-6 py-3 rounded-xl border border-coptic-gold/30 w-full sm:w-auto"><span class="text-xs text-amber-200 block mb-1">التقدير العام</span><span class="text-lg sm:text-xl font-extrabold text-coptic-gold">${foundStudent.rating}</span></div>
+                        </div>
+                    `;
+                }
+
+                setResultActionsVisible(true);
+            } else {
+                content.innerHTML = `<div class="text-center py-8 px-4 text-rose-600 font-bold bg-white rounded-2xl border border-rose-100 shadow-sm text-sm sm:text-base"><i class="fa-solid fa-triangle-exclamation mb-2 text-2xl sm:text-3xl block"></i>عذراً، لم يتم العثور على طالب(ة) بهذا الكود أو الاسم في العام الدراسي ${selectedYear}م. يرجى التأكد من صحة البيانات المدخلة.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
